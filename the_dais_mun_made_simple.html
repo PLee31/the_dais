@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Dais — MUN made simple.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F6F6F3;
+      --bg-panel: #FFFFFF;
+      --bg-subtle: #EFEFE9;
+      --ink-primary: #12161D;
+      --ink-muted: #586274;
+      --border-rule: #D4D8DF;
+      --border-strong: #A6AEBC;
+      --un-blue: #005A9C;
+      --un-blue-hover: #00477A;
+      --un-blue-tint: #EBF3F9;
+      --forest: #18794E;
+      --forest-tint: #EDF7F2;
+      --crimson: #B42318;
+      --crimson-tint: #FDF2F1;
+      --amber: #9A5B13;
+      --amber-tint: #FEF6EB;
+
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0E1117;
+      --bg-panel: #161B22;
+      --bg-subtle: #1D232D;
+      --ink-primary: #EAECEF;
+      --ink-muted: #8E98A8;
+      --border-rule: #262D38;
+      --border-strong: #3E4859;
+      --un-blue: #3B8FD4;
+      --un-blue-hover: #2C77B5;
+      --un-blue-tint: #132538;
+      --forest: #249A64;
+      --forest-tint: #11291E;
+      --crimson: #D9483B;
+      --crimson-tint: #2D1514;
+      --amber: #D48C32;
+      --amber-tint: #2A1F10;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--un-blue);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==================== PAGE SHELL ==================== */
+    .page-shell {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ==================== MASTHEAD ==================== */
+    .masthead {
+      width: 100%;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .masthead-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .masthead-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .masthead-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin: 0;
+      font-optical-sizing: auto;
+    }
+
+    .masthead-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 13px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      background-color: transparent;
+      border: 1px solid var(--border-rule);
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 13px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--bg-panel);
+      border-color: var(--un-blue);
+    }
+
+    /* ==================== UTILITY STRIPS (RESUME & SANDBOX) ==================== */
+    .top-notices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 20px;
+    }
+
+    .top-notices:empty {
+      display: none;
+    }
+
+    .resume-strip {
+      display: none;
+      background-color: var(--un-blue-tint);
+      border: 1px solid var(--un-blue);
+      padding: 12px 20px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .resume-strip.is-visible {
+      display: flex;
+    }
+
+    .resume-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .resume-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--un-blue);
+      border: 1px solid var(--un-blue);
+      background-color: var(--bg-panel);
+      padding: 3px 8px;
+    }
+
+    .resume-name {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .resume-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink-primary);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      padding: 3px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sandbox-notice {
+      display: none;
+      background-color: var(--amber-tint);
+      border: 1px solid var(--amber);
+      padding: 12px 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sandbox-notice.is-visible {
+      display: flex;
+    }
+
+    .sandbox-notice-copy {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+
+    .sandbox-notice-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      background-color: var(--bg-panel);
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .sandbox-dismiss {
+      height: 28px;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background-color: var(--bg-panel);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .sandbox-dismiss:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--ink-primary);
+    }
+
+    /* ==================== FRONT PAGE HERO ==================== */
+    .front-hero {
+      padding: 52px 0 56px;
+      border-bottom: 1px solid var(--border-rule);
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--un-blue);
+      margin: 0 0 14px;
+    }
+
+    .hero-slogan {
+      margin: 0 0 18px;
+      line-height: 1.02;
+      color: var(--ink-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.22em;
+      row-gap: 0.04em;
+    }
+
+    .hero-slogan-bold {
+      font-family: var(--font-sans);
+      font-size: clamp(2.85rem, 5.4vw, 4.55rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      color: var(--ink-primary);
+    }
+
+    .hero-slogan-cursive {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(3.3rem, 6.2vw, 5.25rem);
+      letter-spacing: -0.02em;
+      color: var(--un-blue);
+      font-optical-sizing: auto;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+      max-width: 460px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+
+    /* Fast-Track Room Code Input inside Front Page */
+    .hero-join-form {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .hero-join-group {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .room-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background-color: var(--bg-panel);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-right: none;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .room-input::placeholder {
+      color: var(--ink-muted);
+      opacity: 0.7;
+      letter-spacing: 0.08em;
+      text-transform: none;
+      font-weight: 400;
+    }
+
+    .room-input:focus {
+      border-color: var(--un-blue);
+      outline: none;
+    }
+
+    .btn-join {
+      height: 44px;
+      padding: 0 20px;
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .btn-join:hover {
+      background-color: var(--un-blue);
+      border-color: var(--un-blue);
+      color: #FFFFFF;
+    }
+
+    .join-error {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--crimson);
+      min-height: 15px;
+    }
+
+    .hero-footnote {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Right Column: Architectural Secretariat Floor Docket Preview */
+    .docket-specimen {
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .docket-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-rule);
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .docket-live-tag {
+      color: var(--forest);
+      font-weight: 600;
+    }
+
+    .docket-speaker {
+      padding: 22px 20px;
+      border-bottom: 1px solid var(--border-rule);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .docket-speaker-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .docket-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .docket-country {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.05;
+      color: var(--ink-primary);
+    }
+
+    .docket-timer {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .docket-quorum {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border-rule);
+      background-color: var(--bg-canvas);
+    }
+
+    .docket-stat {
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .docket-stat + .docket-stat {
+      border-left: 1px solid var(--border-rule);
+    }
+
+    .docket-stat-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .docket-queue {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .docket-queue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-canvas);
+      font-size: 13px;
+    }
+
+    .docket-queue-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .docket-iso {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      color: var(--ink-muted);
+    }
+
+    .docket-queue-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .docket-queue-status--pv {
+      color: var(--un-blue);
+      font-weight: 600;
+    }
+
+    /* ==================== BUTTONS ==================== */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 22px;
+      background-color: var(--un-blue);
+      color: #FFFFFF;
+      border: 1px solid var(--un-blue);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--un-blue-hover);
+      border-color: var(--un-blue-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 20px;
+      background-color: var(--bg-panel);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--ink-primary);
+    }
+
+    .btn-primary-sm {
+      height: 34px;
+      padding: 0 14px;
+      font-size: 12px;
+    }
+
+    .btn-card {
+      height: 40px;
+      padding: 0 20px;
+    }
+
+    /* ==================== MAIN STACK BELOW HERO ==================== */
+    .main-stack {
+      padding: 32px 0 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ==================== BROADSHEET MODULE CARDS ==================== */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-panel);
+    }
+
+    .module-card {
+      display: flex;
+      flex-direction: column;
+      padding: 28px 28px 26px;
+      min-width: 0;
+    }
+
+    .module-card + .module-card {
+      border-left: 1px solid var(--border-rule);
+    }
+
+    .module-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-rule);
+      margin-bottom: 20px;
+    }
+
+    .module-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .status-badge--live {
+      border-color: var(--forest);
+      background-color: var(--forest-tint);
+      color: var(--forest);
+    }
+
+    .module-title {
+      font-family: var(--font-serif);
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      margin: 0 0 12px;
+      color: var(--ink-primary);
+      font-optical-sizing: auto;
+    }
+
+    .module-desc {
+      margin: 0 0 24px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--border-rule);
+      border-bottom: 1px solid var(--border-rule);
+      margin: auto 0 26px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spec-table tr + tr {
+      border-top: 1px solid var(--border-rule);
+    }
+
+    .spec-table th {
+      width: 34%;
+      padding: 10px 12px 10px 0;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      vertical-align: top;
+    }
+
+    .spec-table td {
+      padding: 10px 0;
+      text-align: right;
+      color: var(--ink-primary);
+      font-weight: 500;
+      vertical-align: top;
+    }
+
+    .module-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .module-route {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* ==================== SPECIFICATIONS & ARCHITECTURE LEDGER ==================== */
+    .ledger-section {
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-panel);
+    }
+
+    .ledger-header {
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border-rule);
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ledger-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ledger-col {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ledger-col + .ledger-col {
+      border-left: 1px solid var(--border-rule);
+    }
+
+    .ledger-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--un-blue);
+    }
+
+    .ledger-heading {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .ledger-copy {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    /* ==================== FOOTER ==================== */
+    .site-footer {
+      border-top: 1px solid var(--border-rule);
+      background-color: var(--bg-panel);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .footer-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      border-bottom: 1px solid transparent;
+      transition: border-color 140ms ease, color 140ms ease;
+    }
+
+    .footer-link:hover {
+      color: var(--un-blue);
+      border-bottom-color: var(--un-blue);
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 960px) {
+      .front-hero {
+        grid-template-columns: 1fr;
+        padding: 36px 0 40px;
+        gap: 32px;
+      }
+
+      .modules-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .module-card + .module-card {
+        border-left: none;
+        border-top: 1px solid var(--border-rule);
+      }
+
+      .ledger-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ledger-col + .ledger-col {
+        border-left: none;
+        border-top: 1px solid var(--border-rule);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page-shell,
+      .masthead-inner,
+      .footer-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .masthead-inner {
+        align-items: flex-start;
+      }
+
+      .masthead-controls {
+        justify-content: flex-start;
+      }
+
+      .hero-join-form {
+        max-width: 100%;
+      }
+
+      .module-card {
+        padding: 22px 18px;
+      }
+
+      .spec-table th {
+        width: 40%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP SECRETARIAT MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <span class="masthead-title">The Dais</span>
+        <p class="masthead-eyebrow">Model United Nations Secretariat Suite</p>
+      </div>
+      <nav class="masthead-controls" aria-label="Primary suite navigation">
+        <a class="nav-link" href="sessions.html" data-static-route="sessions.html">Dais Floor</a>
+        <a class="nav-link" href="munillion.html" data-static-route="munillion.html">MUNillion</a>
+        <button type="button" id="themeToggleBtn" class="theme-toggle" aria-pressed="false">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+
+    <!-- SMART SESSION RESUME & ISOLATED SANDBOX NOTICES -->
+    <div class="top-notices">
+      <section id="resumeStrip" class="resume-strip" aria-live="polite" aria-label="Active local committee session">
+        <div class="resume-meta">
+          <span id="resumeRoleTag" class="resume-tag">Active Session</span>
+          <span id="resumeCommitteeName" class="resume-name">Security Council</span>
+          <span id="resumeRoomCode" class="resume-code">------</span>
+        </div>
+        <div>
+          <a href="sessions.html" data-static-route="sessions.html" class="btn-primary btn-primary-sm">Resume Session</a>
+        </div>
+      </section>
+
+      <div id="sandboxNotice" class="sandbox-notice" role="status" aria-live="polite">
+        <div class="sandbox-notice-copy">
+          <span class="sandbox-notice-tag">Local Route</span>
+          <span id="sandboxNoticeText">Preview sandbox isolated — save index.html, sessions.html, and munillion.html in the same folder or deploy to Vercel to navigate between pages.</span>
+        </div>
+        <button type="button" id="sandboxDismissBtn" class="sandbox-dismiss">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- FRONT PAGE HERO -->
+    <section class="front-hero" aria-label="The Dais front page">
+      <div class="hero-copy">
+        <p class="hero-kicker">UN Secretariat Floor &amp; Delegate Drills</p>
+        <h1 class="hero-slogan">
+          <span class="hero-slogan-bold">MUN made</span>
+          <span class="hero-slogan-cursive">simple.</span>
+        </h1>
+        <p class="hero-lead">
+          Roll Call, Motions, Voting, and Diplomacy Drills. All in one Secretariat Suite.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="sessions.html" data-static-route="sessions.html" class="btn-primary">Start Committee</a>
+          <a href="munillion.html" data-static-route="munillion.html" class="btn-secondary">Play MUNillion</a>
+        </div>
+
+        <form id="joinForm" class="hero-join-form" novalidate aria-label="Delegate fast-track room join">
+          <div class="hero-join-group">
+            <label for="roomCodeInput" class="sr-only">6-character Room Code</label>
+            <input
+              id="roomCodeInput"
+              class="room-input"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="6"
+              placeholder="Room code (e.g. AB49XZ)"
+              aria-describedby="joinErrorMsg"
+            >
+            <button type="submit" class="btn-join">Enter Floor</button>
+          </div>
+          <div id="joinErrorMsg" class="join-error" role="alert" aria-live="polite"></div>
+          <p class="hero-footnote">Free, no account needed // Peer-to-peer browser sync</p>
+        </form>
+      </div>
+
+      <!-- ARCHITECTURAL SECRETARIAT FLOOR DOCKET SPECIMEN -->
+      <aside class="docket-specimen" aria-label="Sample committee floor docket">
+        <div class="docket-head">
+          <span>UNSC // ROOM AB49XZ</span>
+          <span class="docket-live-tag">LIVE SYNC READY</span>
+        </div>
+
+        <div class="docket-speaker">
+          <div class="docket-speaker-meta">
+            <span class="docket-label">General Speakers' List // Floor</span>
+            <span class="docket-country">China</span>
+          </div>
+          <span class="docket-timer">01:30</span>
+        </div>
+
+        <div class="docket-quorum">
+          <div class="docket-stat">
+            <span class="docket-label">Present</span>
+            <span class="docket-stat-val">15</span>
+          </div>
+          <div class="docket-stat">
+            <span class="docket-label">Simple Maj.</span>
+            <span class="docket-stat-val">8</span>
+          </div>
+          <div class="docket-stat">
+            <span class="docket-label">2/3 Majority</span>
+            <span class="docket-stat-val">10</span>
+          </div>
+        </div>
+
+        <div class="docket-queue">
+          <span class="docket-label">Speakers Queue</span>
+          <div class="docket-queue-row">
+            <span class="docket-queue-left"><span class="docket-iso">FR</span> France</span>
+            <span class="docket-queue-status docket-queue-status--pv">P&amp;V Locked</span>
+          </div>
+          <div class="docket-queue-row">
+            <span class="docket-queue-left"><span class="docket-iso">DE</span> Germany</span>
+            <span class="docket-queue-status">Present</span>
+          </div>
+          <div class="docket-queue-row">
+            <span class="docket-queue-left"><span class="docket-iso">BR</span> Brazil</span>
+            <span class="docket-queue-status">Present</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="main-stack">
+      <!-- BROADSHEET MODULE CARDS -->
+      <section class="modules-grid" aria-label="Secretariat modules">
+
+        <!-- LEFT CARD: DAIS FLOOR -->
+        <article class="module-card">
+          <div class="module-header">
+            <span class="module-code">Module 01 // Committee Chairing</span>
+            <span class="status-badge status-badge--live">Live Peer-to-Peer Sync</span>
+          </div>
+
+          <h2 class="module-title">Dais Floor</h2>
+          <p class="module-desc">
+            Chair live committee sessions across laptops, projectors, and delegate devices with
+            peer-to-peer room codes and automatic state recovery. Run General Speakers' Lists,
+            disruptiveness-sorted motions, quorum math, and formal voting from one console.
+          </p>
+
+          <table class="spec-table" aria-label="Dais Floor specifications">
+            <tbody>
+              <tr>
+                <th scope="row">Sync Layer</th>
+                <td>PeerJS WebRTC // 6-Char Room Codes</td>
+              </tr>
+              <tr>
+                <th scope="row">Delegations</th>
+                <td>193 UN Member States // 13 Bloc Bundles</td>
+              </tr>
+              <tr>
+                <th scope="row">Procedure</th>
+                <td>GSL, Motions, Quorum &amp; P&amp;V Locks</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="module-footer">
+            <a href="sessions.html" data-static-route="sessions.html" class="btn-primary btn-card">Launch Dais Floor</a>
+            <span class="module-route">sessions.html // Chair &amp; Delegate</span>
+          </div>
+        </article>
+
+        <!-- RIGHT CARD: MUNILLION -->
+        <article class="module-card">
+          <div class="module-header">
+            <span class="module-code">Module 02 // Diplomacy Trivia</span>
+            <span class="status-badge">Daily &amp; Endless</span>
+          </div>
+
+          <h2 class="module-title">MUNillion</h2>
+          <p class="module-desc">
+            Drill UN Charter knowledge, Rules of Procedure, and international affairs through a
+            16-bit placard-climbing trivia gauntlet. Play the shared Daily challenge or push an
+            Endless streak directly in the browser with local progress tracking.
+          </p>
+
+          <table class="spec-table" aria-label="MUNillion specifications">
+            <tbody>
+              <tr>
+                <th scope="row">Play Modes</th>
+                <td>Daily Challenge // Endless Climb</td>
+              </tr>
+              <tr>
+                <th scope="row">Curriculum</th>
+                <td>UN Charter, RoP &amp; Geopolitics</td>
+              </tr>
+              <tr>
+                <th scope="row">Persistence</th>
+                <td>Client-Side Streaks // Zero Accounts</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="module-footer">
+            <a href="munillion.html" data-static-route="munillion.html" class="btn-primary btn-card">Play MUNillion</a>
+            <span class="module-route">munillion.html // Trivia Drill</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- PLATFORM SPECIFICATIONS & ARCHITECTURE LEDGER -->
+      <section class="ledger-section" aria-label="Platform specifications and architecture ledger">
+        <div class="ledger-header">
+          <span class="ledger-label">Platform Specifications &amp; Architecture Ledger</span>
+          <span class="ledger-label">Static Suite // Client-Side Runtime</span>
+        </div>
+
+        <div class="ledger-grid">
+          <div class="ledger-col">
+            <span class="ledger-index">01 // SYNC</span>
+            <h3 class="ledger-heading">Zero-Server Multi-Device Sync</h3>
+            <p class="ledger-copy">
+              PeerJS WebRTC room codes link Chair laptops, projectors, and delegate devices directly
+              with automatic Chair state recovery across reconnects.
+            </p>
+          </div>
+
+          <div class="ledger-col">
+            <span class="ledger-index">02 // PROCEDURE</span>
+            <h3 class="ledger-heading">Authentic Rules of Procedure</h3>
+            <p class="ledger-copy">
+              Built around all 193 UN Member States with ISO flags, 13 bloc bundles, disruptiveness-sorted
+              motions, and Present &amp; Voting abstention locks.
+            </p>
+          </div>
+
+          <div class="ledger-col">
+            <span class="ledger-index">03 // PERSISTENCE</span>
+            <h3 class="ledger-heading">Instant Browser Persistence</h3>
+            <p class="ledger-copy">
+              100% client-side localStorage keeps rosters, timers, and trivia progress immediately
+              available with zero accounts and zero API rate limits.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- CLEAN SECRETARIAT FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-brand">The Dais // Model United Nations Secretariat Suite</span>
+      <div class="footer-links">
+        <a class="footer-link" href="sessions.html" data-static-route="sessions.html">Dais Floor</a>
+        <a class="footer-link" href="munillion.html" data-static-route="munillion.html">MUNillion</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var THEME_KEY = 'mun_secretariat_theme_v1';
+      var SESSION_KEY = 'mun_secretariat_session_v1';
+      var DELEGATE_KEY = 'mun_secretariat_delegate_v1';
+      var SANDBOX_MSG = 'Preview sandbox isolated — save index.html, sessions.html, and munillion.html in the same folder or deploy to Vercel to navigate between pages.';
+
+      /* ==================== SAFE STORAGE HELPERS ==================== */
+      function lsGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function lsSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function ssGet(key) {
+        try {
+          return window.sessionStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function ssSet(key, val) {
+        try {
+          window.sessionStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      /* ==================== ISOLATED SANDBOX CHECK ==================== */
+      var sandboxNotice = document.getElementById('sandboxNotice');
+      var sandboxNoticeText = document.getElementById('sandboxNoticeText');
+      var sandboxDismissBtn = document.getElementById('sandboxDismissBtn');
+
+      function isIsolatedSandbox() {
+        var proto = window.location.protocol;
+        return proto === 'about:' || proto === 'blob:';
+      }
+
+      function showSandboxNotice() {
+        if (!sandboxNotice || !sandboxNoticeText) return;
+        sandboxNoticeText.textContent = SANDBOX_MSG;
+        sandboxNotice.classList.add('is-visible');
+        sandboxNotice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      if (sandboxDismissBtn && sandboxNotice) {
+        sandboxDismissBtn.addEventListener('click', function () {
+          sandboxNotice.classList.remove('is-visible');
+        });
+      }
+
+      var staticLinks = document.querySelectorAll('a[data-static-route]');
+      staticLinks.forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          if (isIsolatedSandbox()) {
+            event.preventDefault();
+            showSandboxNotice();
+          }
+        });
+      });
+
+      /* ==================== THEME TOGGLE ==================== */
+      var themeToggleBtn = document.getElementById('themeToggleBtn');
+
+      function applyTheme(theme) {
+        var clean = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', clean);
+        lsSet(THEME_KEY, clean);
+        if (themeToggleBtn) {
+          themeToggleBtn.textContent = clean === 'dark' ? 'Light Mode' : 'Dark Mode';
+          themeToggleBtn.setAttribute('aria-pressed', clean === 'dark' ? 'true' : 'false');
+        }
+      }
+
+      applyTheme(lsGet(THEME_KEY) || 'light');
+
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function () {
+          var current = document.documentElement.getAttribute('data-theme');
+          applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      /* ==================== SMART SESSION RESUME STRIP ==================== */
+      function initResumeStrip() {
+        var strip = document.getElementById('resumeStrip');
+        var roleTag = document.getElementById('resumeRoleTag');
+        var nameEl = document.getElementById('resumeCommitteeName');
+        var codeEl = document.getElementById('resumeRoomCode');
+        if (!strip || !roleTag || !nameEl || !codeEl) return;
+
+        var sessionRaw = lsGet(SESSION_KEY);
+        if (sessionRaw) {
+          try {
+            var parsed = JSON.parse(sessionRaw);
+            if (parsed && (parsed.roomCode || parsed.committeeName)) {
+              roleTag.textContent = 'Saved Chair Session';
+              nameEl.textContent = (parsed.committeeName || 'Untitled Committee').trim();
+              codeEl.textContent = (parsed.roomCode || '------').toUpperCase();
+              strip.classList.add('is-visible');
+              return;
+            }
+          } catch (e) {}
+        }
+
+        var delegateRaw = lsGet(DELEGATE_KEY) || ssGet(DELEGATE_KEY);
+        if (delegateRaw) {
+          try {
+            var parsedDel = JSON.parse(delegateRaw);
+            if (parsedDel && parsedDel.roomCode) {
+              roleTag.textContent = 'Active Delegate Session';
+              nameEl.textContent = parsedDel.delegation
+                ? 'Delegation of ' + parsedDel.delegation
+                : 'Committee Floor Connection';
+              codeEl.textContent = String(parsedDel.roomCode).toUpperCase();
+              strip.classList.add('is-visible');
+            }
+          } catch (e) {}
+        }
+      }
+
+      initResumeStrip();
+
+      /* ==================== DELEGATE FAST-TRACK ROOM JOIN BAR ==================== */
+      var joinForm = document.getElementById('joinForm');
+      var roomCodeInput = document.getElementById('roomCodeInput');
+      var joinErrorMsg = document.getElementById('joinErrorMsg');
+
+      roomCodeInput.addEventListener('input', function () {
+        var cleaned = roomCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (roomCodeInput.value !== cleaned) {
+          roomCodeInput.value = cleaned;
+        }
+        if (joinErrorMsg.textContent) {
+          joinErrorMsg.textContent = '';
+        }
+      });
+
+      joinForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var code = roomCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        roomCodeInput.value = code;
+
+        if (code.length !== 6) {
+          joinErrorMsg.textContent = 'Enter a 6-character alphanumeric Room Code (e.g., AB49XZ).';
+          roomCodeInput.focus();
+          return;
+        }
+
+        ssSet(DELEGATE_KEY, JSON.stringify({ roomCode: code, delegation: '' }));
+
+        if (isIsolatedSandbox()) {
+          showSandboxNotice();
+          return;
+        }
+
+        window.location.href = 'sessions.html';
+      });
+    })();
+  </script>
+</body>
+</html>
