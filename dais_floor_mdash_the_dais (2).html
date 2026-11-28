@@ -1,0 +1,4720 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dais Floor &mdash; The Dais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #F6F6F3;
+      --bg-panel: #FFFFFF;
+      --bg-subtle: #EFEFE9;
+      --ink-primary: #12161D;
+      --ink-muted: #586274;
+      --border-rule: #D4D8DF;
+      --border-strong: #A6AEBC;
+      --un-blue: #005A9C;
+      --un-blue-hover: #00477A;
+      --un-blue-tint: #EBF3F9;
+      --crimson: #B42318;
+      --crimson-tint: #FDF2F1;
+      --forest: #18794E;
+      --forest-tint: #EDF7F2;
+      --amber: #9A5B13;
+      --amber-tint: #FEF6EB;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0E1117;
+      --bg-panel: #161B22;
+      --bg-subtle: #1D232D;
+      --ink-primary: #EAECEF;
+      --ink-muted: #8E98A8;
+      --border-rule: #262D38;
+      --border-strong: #3E4859;
+      --un-blue: #3B8FD4;
+      --un-blue-hover: #2C77B5;
+      --un-blue-tint: #132538;
+      --crimson: #D9483B;
+      --crimson-tint: #2D1514;
+      --forest: #249A64;
+      --forest-tint: #11291E;
+      --amber: #D48C32;
+      --amber-tint: #2A1F10;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .serif {
+      font-family: var(--font-serif);
+    }
+
+    /* Rectangular Country Flag (20x14) */
+    .flag-img {
+      width: 20px;
+      height: 14px;
+      object-fit: cover;
+      border: 1px solid var(--border-rule);
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      background-color: var(--bg-subtle);
+    }
+
+    .delegation-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .delegation-cell-center {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Printed Secretariat Docket Header */
+    .docket-header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-rule);
+      width: 100%;
+    }
+
+    .docket-top {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .docket-title-block {
+      padding: 16px 20px;
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .docket-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .docket-eyebrow-sep {
+      color: var(--border-strong);
+    }
+
+    .docket-breadcrumb-link {
+      color: var(--un-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .docket-breadcrumb-link:hover {
+      text-decoration: underline;
+    }
+
+    .docket-committee {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .docket-topic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--ink-muted);
+      margin: 4px 0 0 0;
+    }
+
+    .docket-meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      border-left: 1px solid var(--border-rule);
+    }
+
+    .meta-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--border-rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 112px;
+      background-color: var(--bg-panel);
+    }
+
+    .meta-cell:last-child {
+      border-right: none;
+    }
+
+    .meta-cell.clickable {
+      cursor: pointer;
+    }
+
+    .meta-cell.clickable:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .meta-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .meta-value.code-accent {
+      color: var(--un-blue);
+      letter-spacing: 0.08em;
+    }
+
+    .docket-utility-bar {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+    }
+
+    /* Horizontal Underline Tab Bar */
+    .tab-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 14px 10px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .tab-btn.active {
+      color: var(--un-blue);
+      border-bottom-color: var(--un-blue);
+      font-weight: 600;
+    }
+
+    .utility-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      flex-wrap: wrap;
+    }
+
+    /* Rectangular Status Badges */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-subtle);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .status-tag.live {
+      border-color: var(--forest);
+      background-color: var(--forest-tint);
+      color: var(--forest);
+    }
+
+    .status-tag.reconnecting {
+      border-color: var(--amber);
+      background-color: var(--amber-tint);
+      color: var(--amber);
+    }
+
+    .status-tag.error {
+      border-color: var(--crimson);
+      background-color: var(--crimson-tint);
+      color: var(--crimson);
+    }
+
+    .status-tag.blue {
+      border-color: var(--un-blue);
+      background-color: var(--un-blue-tint);
+      color: var(--un-blue);
+    }
+
+    /* Buttons (strictly rectangular, 0px or 2px max) */
+    a.btn {
+      text-decoration: none;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      background-color: var(--bg-panel);
+      color: var(--ink-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      border-color: var(--ink-primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--un-blue);
+      border-color: var(--un-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--un-blue-hover);
+      border-color: var(--un-blue-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-for {
+      background-color: var(--forest);
+      border-color: var(--forest);
+      color: #FFFFFF;
+    }
+
+    .btn-for:hover:not(:disabled) {
+      background-color: #13623E;
+      border-color: #13623E;
+      color: #FFFFFF;
+    }
+
+    .btn-against {
+      background-color: var(--crimson);
+      border-color: var(--crimson);
+      color: #FFFFFF;
+    }
+
+    .btn-against:hover:not(:disabled) {
+      background-color: #911C13;
+      border-color: #911C13;
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .btn-lg {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Main Workspace Container */
+    .main-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      padding: 20px;
+    }
+
+    .panel + .panel {
+      margin-top: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 500;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .grid-builder {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-equal, .grid-builder {
+        grid-template-columns: 1fr;
+      }
+      .docket-meta-grid {
+        border-left: none;
+        border-top: 1px solid var(--border-rule);
+        width: 100%;
+      }
+      .meta-cell {
+        flex: 1 1 110px;
+      }
+    }
+
+    /* Builder Specific Styles */
+    .builder-preview-box {
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-canvas);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-left: 3px solid var(--un-blue);
+    }
+
+    .builder-preview-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .builder-preview-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .builder-preview-topic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin: 4px 0 0 0;
+    }
+
+    .builder-preview-chairs {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--un-blue);
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .chair-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chair-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .chair-tag-remove {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    .chair-tag-remove:hover {
+      color: var(--crimson);
+    }
+
+    .bundle-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .bundle-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      background-color: var(--bg-panel);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .bundle-btn:hover {
+      border-color: var(--un-blue);
+      background-color: var(--un-blue-tint);
+      color: var(--un-blue);
+    }
+
+    .bundle-count {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .bundle-btn:hover .bundle-count {
+      color: var(--un-blue);
+    }
+
+    .builder-roster-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .builder-roster-counter {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .builder-roster-scroll {
+      max-height: 540px;
+      overflow-y: auto;
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-panel);
+    }
+
+    .join-strip {
+      margin-top: 20px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .join-strip-intro {
+      flex: 1 1 220px;
+      padding-right: 8px;
+    }
+
+    .join-strip-field {
+      flex: 1 1 180px;
+    }
+
+    /* Inputs & Form Controls */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink-primary);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--un-blue);
+    }
+
+    textarea {
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .input-row > input,
+    .input-row > select {
+      flex: 1 1 160px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-rule);
+    }
+
+    table.docket-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    table.docket-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      background-color: var(--bg-subtle);
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-rule);
+      white-space: nowrap;
+    }
+
+    table.docket-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-rule);
+      vertical-align: middle;
+    }
+
+    table.docket-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.docket-table tbody tr:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    table.docket-table tbody tr.active-row {
+      background-color: var(--un-blue-tint);
+    }
+
+    /* 3-State Segmented Rectangular Toggles */
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn:last-child {
+      border-right: none;
+    }
+
+    .seg-btn:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .seg-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .seg-btn.active-present {
+      background-color: var(--un-blue);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.active-pv {
+      background-color: var(--forest);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.active-absent {
+      background-color: var(--ink-muted);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.active-for {
+      background-color: var(--forest);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.active-against {
+      background-color: var(--crimson);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.active-abstain {
+      background-color: var(--ink-muted);
+      color: #FFFFFF;
+    }
+
+    /* Large Monospace Countdown Timer */
+    .timer-stage {
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-canvas);
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .timer-speaker-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .timer-speaker-name {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      margin: 0 0 12px 0;
+      min-height: 34px;
+    }
+
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 72px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--ink-primary);
+      margin: 8px 0 16px 0;
+    }
+
+    .timer-digits.sm {
+      font-size: 44px;
+      margin: 6px 0 12px 0;
+    }
+
+    .timer-digits.expired {
+      color: var(--crimson);
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Yield Row */
+    .yield-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border-rule);
+    }
+
+    /* Queue Items */
+    .queue-list {
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-panel);
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .queue-item:last-child {
+      border-bottom: none;
+    }
+
+    .queue-item.current {
+      background-color: var(--un-blue-tint);
+      border-left: 3px solid var(--un-blue);
+    }
+
+    .queue-index {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-muted);
+      min-width: 24px;
+    }
+
+    .queue-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .queue-title {
+      font-weight: 600;
+      color: var(--ink-primary);
+      word-break: break-word;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .queue-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .queue-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
+      border: 1px solid var(--border-rule);
+      background-color: var(--bg-canvas);
+    }
+
+    /* Quorum & Summary Strip */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      border: 1px solid var(--border-rule);
+      margin-bottom: 16px;
+      background-color: var(--bg-panel);
+    }
+
+    .stat-box {
+      padding: 10px 12px;
+      border-right: 1px solid var(--border-rule);
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .stat-box-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-box-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .stat-box-val.for-text { color: var(--forest); }
+    .stat-box-val.against-text { color: var(--crimson); }
+
+    /* Pass/Fail Banner */
+    .verdict-banner {
+      padding: 14px 18px;
+      border: 2px solid var(--border-rule);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .verdict-banner.passed {
+      border-color: var(--forest);
+      background-color: var(--forest-tint);
+      color: var(--forest);
+    }
+
+    .verdict-banner.failed {
+      border-color: var(--crimson);
+      background-color: var(--crimson-tint);
+      color: var(--crimson);
+    }
+
+    .verdict-banner.pending {
+      border-color: var(--un-blue);
+      background-color: var(--un-blue-tint);
+      color: var(--un-blue);
+    }
+
+    .verdict-title {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Delegate Action Deck */
+    .delegate-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .delegate-actions-grid {
+        grid-template-columns: 1fr;
+      }
+      .timer-digits {
+        font-size: 52px;
+      }
+    }
+
+    .delegate-action-btn {
+      padding: 16px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .delegate-action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .delegate-action-btn:hover:not(:disabled) {
+      border-color: var(--un-blue);
+      background-color: var(--un-blue-tint);
+    }
+
+    .delegate-action-btn.primary-action {
+      border-color: var(--un-blue);
+      background-color: var(--un-blue);
+      color: #FFFFFF;
+    }
+
+    .delegate-action-btn.primary-action:hover:not(:disabled) {
+      background-color: var(--un-blue-hover);
+    }
+
+    .delegate-action-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .delegate-action-desc {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    /* Modal Backdrop & Dialog (in-page, no alert/confirm) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(18, 22, 29, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-rule);
+    }
+
+    /* Toast Notification */
+    .toast-bar {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 360px;
+    }
+
+    .toast-item {
+      padding: 10px 14px;
+      background-color: var(--ink-primary);
+      color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .inline-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-muted);
+      vertical-align: middle;
+    }
+
+    .inline-tag.blue {
+      border-color: var(--un-blue);
+      color: var(--un-blue);
+      background-color: var(--un-blue-tint);
+    }
+
+    .inline-tag.for {
+      border-color: var(--forest);
+      color: var(--forest);
+      background-color: var(--forest-tint);
+    }
+
+    .inline-tag.against {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background-color: var(--crimson-tint);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Printed UN Secretariat Docket Header -->
+  <header class="docket-header">
+    <div class="docket-top">
+      <div class="docket-title-block">
+        <div class="docket-eyebrow">
+          <span><a href="index.html" class="docket-breadcrumb-link">THE DAIS</a> / FLOOR</span>
+          <span class="docket-eyebrow-sep">|</span>
+          <span id="roleModeLabel">SESSION BUILDER</span>
+          <span id="headerChairsSep" class="docket-eyebrow-sep hidden">|</span>
+          <span id="headerChairsList" class="hidden" style="color:var(--un-blue);"></span>
+        </div>
+        <h1 class="docket-committee" id="headerCommitteeName">Create or Join Session</h1>
+        <p class="docket-topic" id="headerTopicName">Configure committee parameters, presiding chairs, and member state roster.</p>
+      </div>
+      <div class="docket-meta-grid" id="headerMetaGrid">
+        <div class="meta-cell clickable" id="copyRoomCodeBtn" title="Click to copy Room Code">
+          <span class="meta-label">ROOM CODE</span>
+          <span class="meta-value code-accent" id="headerRoomCode">------</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">PRESENT</span>
+          <span class="meta-value" id="headerPresent">0</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">SIMPLE MAJORITY</span>
+          <span class="meta-value" id="headerSimpleMaj">0</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">2/3 MAJORITY</span>
+          <span class="meta-value" id="headerTwoThirdsMaj">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="docket-utility-bar">
+      <nav class="tab-bar" id="chairTabBar" aria-label="Chairing Modules">
+        <button type="button" class="tab-btn active" data-tab="rollcall">Roll Call</button>
+        <button type="button" class="tab-btn" data-tab="gsl">Speakers List</button>
+        <button type="button" class="tab-btn" data-tab="motions">Motions &amp; Caucuses</button>
+        <button type="button" class="tab-btn" data-tab="voting">Voting</button>
+        <button type="button" class="tab-btn" data-tab="setup">Setup</button>
+      </nav>
+      <div id="launchHeaderLabel" class="mono hidden" style="font-size:12px; color:var(--ink-muted); padding:8px 0;">
+        NEW COMMITTEE CONFIGURATION &mdash; PEER-TO-PEER ROOM SYNC
+      </div>
+      <div id="delegateHeaderLabel" class="hidden mono" style="font-size:12px; color:var(--ink-muted); padding:8px 0;">
+        DELEGATE VIEW &mdash; <span id="delegateCountryBanner" class="delegation-cell" style="color:var(--ink-primary); font-weight:600; vertical-align:middle;">UNASSIGNED</span>
+      </div>
+      <div class="utility-controls">
+        <span class="status-tag" id="syncStatusTag">STANDBY</span>
+        <span class="status-tag mono" id="peerCountTag">DELEGATES: 0</span>
+        <button type="button" class="btn btn-sm hidden" id="resumeSessionBtn">Resume Session</button>
+        <button type="button" class="btn btn-sm" id="newSessionBtn">New Session</button>
+        <button type="button" class="btn btn-sm" id="openJoinModalBtn">Join Room</button>
+        <button type="button" class="btn btn-sm hidden" id="leaveDelegateBtn">Leave Room</button>
+        <button type="button" class="btn btn-sm" id="gavelQuickBtn">Gavel</button>
+        <a href="munillion.html" class="btn btn-sm">MUNillion</a>
+        <button type="button" class="btn btn-sm" id="themeToggleBtn">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ==================== LAUNCH / CREATE SESSION VIEW ==================== -->
+    <div id="launchView" class="hidden">
+      <div class="grid-builder">
+        <!-- Left Column: Step 1 & Step 2 -->
+        <div>
+          <!-- Step 1: Committee & Chairs -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Step 1: Committee &amp; Chairs</h2>
+                <p class="section-subtitle">Set committee identity, agenda topic, speaking time, and presiding officers.</p>
+              </div>
+              <span class="status-tag mono">STEP 01</span>
+            </div>
+
+            <div class="builder-preview-box">
+              <div class="builder-preview-label">LIVE DOCKET PREVIEW</div>
+              <div class="builder-preview-title" id="builderPreviewName">Untitled Committee</div>
+              <div class="builder-preview-topic" id="builderPreviewTopic">Agenda topic not yet specified</div>
+              <div class="builder-preview-chairs hidden" id="builderPreviewChairs"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="builderCommitteeInput">Committee Name</label>
+              <input type="text" id="builderCommitteeInput" placeholder="e.g. Human Rights Council or UNODC">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="builderTopicInput">Agenda Topic</label>
+              <input type="text" id="builderTopicInput" placeholder="e.g. Combating Transnational Organized Crime">
+            </div>
+
+            <div class="grid-equal" style="gap:12px;">
+              <div class="field">
+                <label class="field-label" for="builderGslSeconds">Default GSL Time (seconds)</label>
+                <input type="number" id="builderGslSeconds" min="15" max="900" step="15" value="90">
+              </div>
+              <div class="field">
+                <label class="field-label" for="builderChairInput">Presiding Chairs</label>
+                <div class="input-row">
+                  <input type="text" id="builderChairInput" placeholder="Your name">
+                  <button type="button" class="btn btn-sm" id="builderAddChairBtn">+ Add</button>
+                </div>
+              </div>
+            </div>
+            <div class="chair-tags-wrap" id="builderChairsContainer"></div>
+          </div>
+
+          <!-- Step 2: Delegations & Quick Bundles -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Step 2: Delegations &amp; Quick Bundles</h2>
+                <p class="section-subtitle">Add individual UN Member States, custom observers, regional blocs, or a pasted list.</p>
+              </div>
+              <span class="status-tag mono">STEP 02</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="builderSingleDelegation">Add Country or Custom Delegation</label>
+              <div class="input-row">
+                <input type="text" id="builderSingleDelegation" list="allUnStatesDatalist" placeholder="Type a country or custom name...">
+                <button type="button" class="btn btn-primary" id="builderAddSingleBtn">+ Add</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Quick-Add Bundles</label>
+              <div class="bundle-grid" id="builderBundlesGrid"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="builderPasteTextarea">Paste a List (Newline or Comma Separated)</label>
+              <textarea id="builderPasteTextarea" rows="4" placeholder="France, Germany, Japan&#10;Observer&#10;ICRC"></textarea>
+            </div>
+            <button type="button" class="btn btn-sm" id="builderAddPastedBtn">Add Pasted List</button>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Delegations Roster -->
+        <div class="panel" style="position:sticky; top:16px;">
+          <div class="builder-roster-header">
+            <div>
+              <div class="field-label" style="margin-bottom:2px;">Live Delegations Roster</div>
+              <div class="builder-roster-counter" id="builderRosterCounter">0 delegations</div>
+            </div>
+            <div class="input-row" style="flex:0 0 auto;">
+              <button type="button" class="btn btn-sm" id="builderClearRosterBtn" disabled>Clear All</button>
+              <button type="button" class="btn btn-primary" id="builderLaunchBtn" disabled>Launch Session</button>
+            </div>
+          </div>
+
+          <div id="builderRosterEmpty" class="empty-state" style="padding:48px 20px;">
+            <div class="serif" style="font-size:18px; color:var(--ink-primary); margin-bottom:6px;">No Delegations Yet</div>
+            <div>Add a country, paste a list, or use a quick bundle</div>
+          </div>
+
+          <div id="builderRosterList" class="builder-roster-scroll hidden"></div>
+        </div>
+      </div>
+
+      <!-- Bottom / Secondary Panel: Join Existing Session (Delegate) -->
+      <div class="join-strip">
+        <div class="join-strip-intro">
+          <div class="field-label" style="margin-bottom:2px; color:var(--un-blue);">Delegate Access</div>
+          <h2 class="section-title" style="font-size:18px;">Join Existing Session</h2>
+          <p class="section-subtitle">Connect to a live Chair console via its 6-character PeerJS room code.</p>
+        </div>
+        <div class="join-strip-field">
+          <label class="field-label" for="launchJoinCode">6-Character Room Code</label>
+          <input type="text" id="launchJoinCode" maxlength="6" placeholder="e.g. AB49XZ" class="mono" style="text-transform:uppercase; letter-spacing:0.12em;">
+        </div>
+        <div class="join-strip-field">
+          <label class="field-label" for="launchJoinDelegation">Your Delegation</label>
+          <input type="text" id="launchJoinDelegation" list="allUnStatesDatalist" placeholder="Optional: select or pick after joining">
+        </div>
+        <div style="flex:0 0 auto;">
+          <button type="button" class="btn btn-primary" id="launchJoinBtn" style="height:37px;">Join Room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAIR VIEW ==================== -->
+    <div id="chairView" class="hidden">
+
+      <!-- TAB 1: ROLL CALL & QUORUM -->
+      <section id="tab-rollcall" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">Roll Call &amp; Quorum</h2>
+              <p class="section-subtitle">Set each delegation to Present, Present &amp; Voting, or Absent. Quorum thresholds recalculate automatically.</p>
+            </div>
+            <div class="input-row">
+              <button type="button" class="btn btn-sm" id="markAllPresentBtn">All Present</button>
+              <button type="button" class="btn btn-sm" id="markAllPVBtn">All Present &amp; Voting</button>
+              <button type="button" class="btn btn-sm" id="markAllAbsentBtn">All Absent</button>
+            </div>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-box">
+              <div class="stat-box-label">Total Roster</div>
+              <div class="stat-box-val" id="rcTotalRoster">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Total Present (N)</div>
+              <div class="stat-box-val" id="rcTotalPresent">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Present &amp; Voting</div>
+              <div class="stat-box-val for-text" id="rcPVCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Absent</div>
+              <div class="stat-box-val" id="rcAbsentCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Simple Majority</div>
+              <div class="stat-box-val" id="rcSimpleMaj">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">2/3 Majority</div>
+              <div class="stat-box-val" id="rcTwoThirdsMaj">0</div>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <div style="flex:1 1 260px; max-width:380px;">
+              <input type="text" id="rollCallSearch" placeholder="Filter delegations by name...">
+            </div>
+            <div class="mono" style="font-size:12px; color:var(--ink-muted);" id="rcFilterInfo">Showing all delegations</div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="docket-table">
+              <thead>
+                <tr>
+                  <th style="width:48px;">#</th>
+                  <th>Delegation</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Roll Call Toggle</th>
+                </tr>
+              </thead>
+              <tbody id="rollCallTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GENERAL SPEAKERS LIST (GSL) -->
+      <section id="tab-gsl" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">General Speakers List Floor</h2>
+                <p class="section-subtitle">Countdown timer triggers a wooden gavel strike at 00:00.</p>
+              </div>
+              <div class="input-row" style="flex:0 0 auto;">
+                <label class="mono" style="font-size:11px; color:var(--ink-muted);" for="gslDefaultSeconds">DEFAULT (SEC)</label>
+                <input type="number" id="gslDefaultSeconds" min="15" max="900" step="15" value="90" style="width:76px; padding:5px 8px;">
+                <button type="button" class="btn btn-sm" id="applyGslDefaultBtn">Apply</button>
+              </div>
+            </div>
+
+            <div class="timer-stage">
+              <div class="timer-speaker-label" id="gslFloorStatus">CURRENT SPEAKER</div>
+              <div class="timer-speaker-name" id="gslCurrentSpeaker">No speaker on the floor</div>
+              <div class="timer-digits" id="gslTimerDisplay">01:30</div>
+              <div class="timer-controls">
+                <button type="button" class="btn btn-primary btn-lg" id="gslStartPauseBtn">Start Timer</button>
+                <button type="button" class="btn btn-lg" id="gslResetBtn">Reset</button>
+                <button type="button" class="btn btn-lg" id="gslAdd15Btn">+15s</button>
+                <button type="button" class="btn btn-lg" id="gslNextSpeakerBtn">Next Speaker</button>
+              </div>
+            </div>
+
+            <div class="yield-bar">
+              <span class="mono" style="font-size:11px; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.06em;">YIELDS:</span>
+              <button type="button" class="btn btn-sm" id="yieldChairBtn">Yield to Chair</button>
+              <button type="button" class="btn btn-sm" id="yieldQuestionsBtn">Yield to Questions</button>
+              <select id="yieldDelegateSelect" style="width:auto; min-width:170px; padding:4px 8px; font-size:12px;"></select>
+              <button type="button" class="btn btn-sm" id="yieldDelegateBtn">Yield to Delegate</button>
+            </div>
+            <div id="yieldStatusNote" class="mono" style="margin-top:10px; font-size:12px; color:var(--un-blue); min-height:18px;"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Speakers Queue</h2>
+                <p class="section-subtitle">Add present delegations or accept live delegate placards.</p>
+              </div>
+              <span class="status-tag mono" id="gslQueueCountTag">0 IN QUEUE</span>
+            </div>
+
+            <div class="input-row" style="margin-bottom:14px;">
+              <select id="gslAddSelect"></select>
+              <button type="button" class="btn btn-primary" id="gslAddBtn">Add Speaker</button>
+            </div>
+
+            <div id="gslQueueContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MOTIONS & CAUCUSES -->
+      <section id="tab-motions" class="tab-panel hidden">
+        <div class="grid-2">
+          <!-- Left: Active Caucus Dual Timers -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Active Caucus Controller</h2>
+                <p class="section-subtitle">Dual countdown timers for Total Caucus Time and Individual Speaker Time.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-against hidden" id="endCaucusBtn">End Caucus</button>
+            </div>
+
+            <div id="noCaucusState" class="empty-state">
+              No active caucus. Pass a Moderated or Unmoderated Caucus from the Motions Queue to activate dual timers.
+            </div>
+
+            <div id="activeCaucusPanel" class="hidden">
+              <div style="border:1px solid var(--border-rule); padding:12px 14px; margin-bottom:14px; background-color:var(--bg-subtle);">
+                <div class="mono" style="font-size:11px; color:var(--un-blue); font-weight:600; text-transform:uppercase;" id="caucusTypeBadge">MODERATED CAUCUS</div>
+                <div class="serif" style="font-size:19px; font-weight:500; margin-top:2px;" id="caucusTopicDisplay">Topic</div>
+                <div class="mono" style="font-size:11px; color:var(--ink-muted); margin-top:6px; display:flex; align-items:center; gap:6px;" id="caucusProposerDisplay">Proposed by: --</div>
+              </div>
+
+              <div class="grid-equal" style="gap:12px; margin-bottom:14px;">
+                <div class="timer-stage" style="margin-bottom:0; padding:16px 12px;">
+                  <div class="timer-speaker-label">TOTAL CAUCUS TIME</div>
+                  <div class="timer-digits sm" id="caucusTotalDisplay">10:00</div>
+                  <div class="timer-controls">
+                    <button type="button" class="btn btn-primary btn-sm" id="caucusTotalStartBtn">Start</button>
+                    <button type="button" class="btn btn-sm" id="caucusTotalResetBtn">Reset</button>
+                  </div>
+                </div>
+
+                <div class="timer-stage" id="caucusSpeakerBox" style="margin-bottom:0; padding:16px 12px;">
+                  <div class="timer-speaker-label">SPEAKER TIME</div>
+                  <div class="timer-digits sm" id="caucusSpeakerDisplay">01:00</div>
+                  <div class="timer-controls">
+                    <button type="button" class="btn btn-primary btn-sm" id="caucusSpeakerStartBtn">Start</button>
+                    <button type="button" class="btn btn-sm" id="caucusSpeakerResetBtn">Reset</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="caucusSpeakersSection">
+                <div class="field-label">Caucus Speakers List</div>
+                <div class="input-row" style="margin-bottom:10px;">
+                  <select id="caucusAddSpeakerSelect"></select>
+                  <button type="button" class="btn btn-sm btn-primary" id="caucusAddSpeakerBtn">Add</button>
+                  <button type="button" class="btn btn-sm" id="caucusNextSpeakerBtn">Next Speaker</button>
+                </div>
+                <div id="caucusSpeakersQueue"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Motions Queue & Proposal Form -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Motions Queue</h2>
+                <p class="section-subtitle">Auto-sorted by disruptiveness: Unmod &gt; Mod &gt; Extension &gt; Closure.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="clearMotionsBtn">Clear Queue</button>
+            </div>
+
+            <form id="chairMotionForm" style="border:1px solid var(--border-rule); padding:14px; margin-bottom:16px; background-color:var(--bg-canvas);">
+              <div class="grid-equal" style="gap:10px;">
+                <div class="field">
+                  <label class="field-label" for="motionTypeInput">Motion Type</label>
+                  <select id="motionTypeInput">
+                    <option value="unmod">Unmoderated Caucus</option>
+                    <option value="mod" selected>Moderated Caucus</option>
+                    <option value="extension">Extension of Caucus</option>
+                    <option value="closure">Closure of Debate</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="motionProposerInput">Proposing Delegation</label>
+                  <select id="motionProposerInput"></select>
+                </div>
+              </div>
+              <div class="grid-equal" style="gap:10px;" id="motionTimingFields">
+                <div class="field">
+                  <label class="field-label" for="motionTotalMin">Total Time (min)</label>
+                  <input type="number" id="motionTotalMin" min="1" max="60" value="10">
+                </div>
+                <div class="field" id="motionSpeakerSecWrap">
+                  <label class="field-label" for="motionSpeakerSec">Speaker Time (sec)</label>
+                  <input type="number" id="motionSpeakerSec" min="15" max="300" step="15" value="60">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="motionTopicInput">Topic / Specification</label>
+                <input type="text" id="motionTopicInput" placeholder="e.g., Border security financing and regional force mandates">
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Add Motion to Queue</button>
+            </form>
+
+            <div id="motionsQueueContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIVE VOTING ROLL CALL -->
+      <section id="tab-voting" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">Live Voting Roll Call</h2>
+              <p class="section-subtitle">Supports manual Chair click-through and live delegate vote submissions. Abstain is locked for Present &amp; Voting delegations on substantive votes.</p>
+            </div>
+            <div class="input-row">
+              <button type="button" class="btn btn-primary btn-sm" id="toggleLiveVoteBtn">Open Live Voting</button>
+              <button type="button" class="btn btn-sm" id="resetVotesBtn">Reset Tally</button>
+            </div>
+          </div>
+
+          <div class="grid-equal" style="gap:12px; margin-bottom:16px;">
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="voteTitleInput">Draft Resolution / Motion on the Floor</label>
+              <input type="text" id="voteTitleInput" value="Draft Resolution 1.1">
+            </div>
+            <div class="input-row" style="align-items:flex-end;">
+              <div class="field" style="margin-bottom:0; flex:1 1 150px;">
+                <label class="field-label" for="voteCategorySelect">Vote Classification</label>
+                <select id="voteCategorySelect">
+                  <option value="substantive">Substantive (Locks Abstain for P&amp;V)</option>
+                  <option value="procedural">Procedural (No Abstentions)</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0; flex:1 1 150px;">
+                <label class="field-label" for="voteThresholdSelect">Required Majority</label>
+                <select id="voteThresholdSelect">
+                  <option value="simple">Simple Majority</option>
+                  <option value="twothirds">2/3 Majority</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="voteVerdictBanner" class="verdict-banner pending">
+            <span class="verdict-title" id="voteVerdictText">VOTING IN PROGRESS</span>
+            <span class="mono" style="font-size:13px;" id="voteVerdictDetail">0 For / 0 Against / 0 Abstain</span>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-box">
+              <div class="stat-box-label">For</div>
+              <div class="stat-box-val for-text" id="voteForCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Against</div>
+              <div class="stat-box-val against-text" id="voteAgainstCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Abstain</div>
+              <div class="stat-box-val" id="voteAbstainCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Remaining</div>
+              <div class="stat-box-val" id="voteRemainingCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Required to Pass</div>
+              <div class="stat-box-val" id="voteRequiredCount">0</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="docket-table">
+              <thead>
+                <tr>
+                  <th style="width:48px;">#</th>
+                  <th>Present Delegation</th>
+                  <th>Roll Call Status</th>
+                  <th>Recorded Vote</th>
+                  <th style="text-align:right;">Cast / Override</th>
+                </tr>
+              </thead>
+              <tbody id="votingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: COMMITTEE SETUP -->
+      <section id="tab-setup" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Committee Configuration &amp; Roster</h2>
+                <p class="section-subtitle">Configure committee metadata and load standard UN rosters or paste a custom country list.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="setupCommitteeInput">Committee Name</label>
+              <input type="text" id="setupCommitteeInput">
+            </div>
+            <div class="field">
+              <label class="field-label" for="setupTopicInput">Agenda Topic</label>
+              <input type="text" id="setupTopicInput">
+            </div>
+            <div class="field">
+              <label class="field-label" for="setupChairsInput">Presiding Chairs (Comma Separated)</label>
+              <input type="text" id="setupChairsInput" placeholder="e.g. Jane Doe, John Smith">
+            </div>
+            <div class="field">
+              <label class="field-label">Quick-Load Presets</label>
+              <div class="input-row">
+                <button type="button" class="btn btn-sm" id="presetUNSCBtn">UNSC 15</button>
+                <button type="button" class="btn btn-sm" id="presetUNODCBtn">UNODC 40</button>
+                <button type="button" class="btn btn-sm" id="presetGA193Btn">GA 193</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="setupRosterTextarea">Country Roster (One Delegation Per Line)</label>
+              <textarea id="setupRosterTextarea" rows="11"></textarea>
+            </div>
+            <div class="input-row">
+              <button type="button" class="btn btn-primary" id="saveSetupBtn">Save Configuration &amp; Roster</button>
+              <button type="button" class="btn" id="testGavelBtn">Test Gavel Audio</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Multi-Device Room Sync (PeerJS)</h2>
+                <p class="section-subtitle">Deterministic peer room ID preserved in localStorage across Chair reloads.</p>
+              </div>
+            </div>
+
+            <div style="border:1px solid var(--border-rule); padding:14px; background-color:var(--bg-canvas); margin-bottom:14px;">
+              <div class="field-label">Active PeerJS Room Code</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <span class="mono" style="font-size:28px; font-weight:600; color:var(--un-blue); letter-spacing:0.1em;" id="setupRoomCodeDisplay">------</span>
+                <div class="input-row" style="flex:0 0 auto;">
+                  <button type="button" class="btn btn-sm" id="setupCopyCodeBtn">Copy Code</button>
+                  <button type="button" class="btn btn-sm" id="rotateRoomCodeBtn">New Code</button>
+                </div>
+              </div>
+              <div class="mono" style="font-size:11px; color:var(--ink-muted); margin-top:8px;" id="setupPeerIdLine">Peer ID: mun-session-------</div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">Connected Delegate Devices</div>
+              <div id="connectedDelegatesList" class="empty-state" style="padding:14px;">No delegates connected yet. Share the 6-character room code above.</div>
+            </div>
+
+            <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-rule);">
+              <div class="field-label">Session Storage</div>
+              <p style="font-size:12px; color:var(--ink-muted); margin:0 0 10px 0;">All committee state is automatically saved to localStorage after every change.</p>
+              <button type="button" class="btn btn-against btn-sm" id="openResetModalBtn">Reset Entire Session</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== DELEGATE INTERACTIVE VIEW ==================== -->
+    <div id="delegateView" class="hidden">
+      <!-- In-Room Delegation Selector Banner -->
+      <div id="delSelectorBanner" class="panel hidden" style="margin-bottom:16px; border:2px solid var(--un-blue); background-color:var(--un-blue-tint);">
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px;">
+          <div style="flex:1 1 260px;">
+            <div class="field-label" style="color:var(--un-blue); margin-bottom:3px;">DELEGATION CONFIRMATION REQUIRED</div>
+            <div class="serif" style="font-size:18px; font-weight:500; color:var(--ink-primary);">Select Your Delegation from Committee Roster</div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;" id="delSelectorHint">Choose your assigned delegation to unlock Raise Placard, Propose Motion, and Cast Vote.</div>
+          </div>
+          <div class="input-row" style="flex:1 1 300px; justify-content:flex-end;">
+            <select id="delRosterSelect" style="min-width:200px;"></select>
+            <button type="button" class="btn btn-primary" id="delConfirmDelegationBtn">Confirm Delegation</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="delegate-actions-grid">
+        <button type="button" class="delegate-action-btn primary-action" id="delRaisePlacardBtn">
+          <span class="delegate-action-title">Raise Placard (Join GSL)</span>
+          <span class="delegate-action-desc">Request addition to the General Speakers List</span>
+        </button>
+        <button type="button" class="delegate-action-btn" id="delProposeMotionBtn">
+          <span class="delegate-action-title">Propose Motion</span>
+          <span class="delegate-action-desc">Submit a caucus, extension, or closure directly to the Chair</span>
+        </button>
+        <button type="button" class="delegate-action-btn" id="delCastVoteBtn">
+          <span class="delegate-action-title">Cast Vote</span>
+          <span class="delegate-action-desc" id="delVoteBtnSub">Submit vote when floor voting is open</span>
+        </button>
+      </div>
+
+      <!-- Delegate Live Voting Panel -->
+      <div id="delVotingCard" class="panel hidden" style="margin-bottom:16px; border-color:var(--un-blue);">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-title" id="delVoteTitle">Draft Resolution 1.1</h2>
+            <p class="section-subtitle" id="delVoteRulesNote">Substantive Vote</p>
+          </div>
+          <span class="status-tag blue" id="delVoteStatusBadge">VOTING OPEN</span>
+        </div>
+        <div class="input-row" style="margin-bottom:12px;">
+          <button type="button" class="btn btn-for btn-lg" id="delVoteForBtn">Vote For</button>
+          <button type="button" class="btn btn-against btn-lg" id="delVoteAgainstBtn">Vote Against</button>
+          <button type="button" class="btn btn-lg" id="delVoteAbstainBtn">Abstain</button>
+        </div>
+        <div class="mono" style="font-size:12px; color:var(--ink-muted);" id="delMyVoteFeedback">Your delegation has not voted yet.</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title" id="delStageHeader">Live Floor Timer</h2>
+              <p class="section-subtitle" id="delStageSub">Synchronized directly from the Chair console.</p>
+            </div>
+            <span class="status-tag mono" id="delFloorModeTag">GSL</span>
+          </div>
+
+          <div class="timer-stage" style="margin-bottom:0;">
+            <div class="timer-speaker-label" id="delTimerLabel">CURRENT SPEAKER</div>
+            <div class="timer-speaker-name" id="delSpeakerName">Waiting for Chair...</div>
+            <div class="timer-digits" id="delTimerDigits">01:30</div>
+            <div class="mono" style="font-size:13px; color:var(--ink-muted);" id="delSecondaryTimer"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">Live Speakers List</h2>
+              <p class="section-subtitle">Updates automatically when placards are recognized.</p>
+            </div>
+            <span class="status-tag mono" id="delGslCount">0 SPEAKERS</span>
+          </div>
+          <div id="delGslList"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Shared Datalist for all 193 UN Member States -->
+  <datalist id="allUnStatesDatalist"></datalist>
+
+  <!-- Join Room Modal -->
+  <div class="modal-backdrop" id="joinModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Join Session as Delegate</h3>
+        <button type="button" class="btn btn-sm" id="closeJoinModalBtn">Close</button>
+      </div>
+      <div class="field">
+        <label class="field-label" for="joinCodeInput">6-Character Room Code</label>
+        <input type="text" id="joinCodeInput" maxlength="6" placeholder="e.g., AB49XZ" class="mono" style="text-transform:uppercase; font-size:18px; letter-spacing:0.12em;">
+      </div>
+      <div class="field">
+        <label class="field-label" for="joinDelegationInput">Your Delegation</label>
+        <input type="text" id="joinDelegationInput" list="joinDelegationSuggestions" placeholder="Optional: select or pick after joining">
+        <datalist id="joinDelegationSuggestions"></datalist>
+      </div>
+      <p style="font-size:12px; color:var(--ink-muted); margin:0;">Your room code and delegation are stored in sessionStorage for automatic 2-second reconnection if the Chair refreshes.</p>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="cancelJoinBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmJoinBtn">Connect to Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delegate Propose Motion Modal -->
+  <div class="modal-backdrop" id="delMotionModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Propose Motion to Chair</h3>
+        <button type="button" class="btn btn-sm" id="closeDelMotionModalBtn">Close</button>
+      </div>
+      <form id="delMotionForm">
+        <div class="field">
+          <label class="field-label" for="delMotionType">Motion Type</label>
+          <select id="delMotionType">
+            <option value="unmod">Unmoderated Caucus</option>
+            <option value="mod" selected>Moderated Caucus</option>
+            <option value="extension">Extension of Caucus</option>
+            <option value="closure">Closure of Debate</option>
+          </select>
+        </div>
+        <div class="grid-equal" style="gap:10px;" id="delMotionTimingRow">
+          <div class="field">
+            <label class="field-label" for="delMotionTotalMin">Total Time (min)</label>
+            <input type="number" id="delMotionTotalMin" min="1" max="60" value="10">
+          </div>
+          <div class="field" id="delMotionSpeakerWrap">
+            <label class="field-label" for="delMotionSpeakerSec">Speaker Time (sec)</label>
+            <input type="number" id="delMotionSpeakerSec" min="15" max="300" step="15" value="60">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="delMotionTopic">Topic / Purpose</label>
+          <input type="text" id="delMotionTopic" placeholder="State the topic or purpose of the motion">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelDelMotionBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send to Chair Queue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (replaces native confirm) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmModalTitle">Confirm Action</h3>
+      </div>
+      <p id="confirmModalMessage" style="margin:0; font-size:13px; color:var(--ink-muted);"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="confirmModalCancel">Cancel</button>
+        <button type="button" class="btn btn-against" id="confirmModalOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-bar" id="toastBar"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== COMPLETE 193 UN MEMBER STATES -> ISO-3166-1 ALPHA-2 ==================== */
+      const UN_STATES_ISO = {
+        'Afghanistan': 'af',
+        'Albania': 'al',
+        'Algeria': 'dz',
+        'Andorra': 'ad',
+        'Angola': 'ao',
+        'Antigua and Barbuda': 'ag',
+        'Argentina': 'ar',
+        'Armenia': 'am',
+        'Australia': 'au',
+        'Austria': 'at',
+        'Azerbaijan': 'az',
+        'Bahamas': 'bs',
+        'Bahrain': 'bh',
+        'Bangladesh': 'bd',
+        'Barbados': 'bb',
+        'Belarus': 'by',
+        'Belgium': 'be',
+        'Belize': 'bz',
+        'Benin': 'bj',
+        'Bhutan': 'bt',
+        'Bolivia': 'bo',
+        'Bosnia and Herzegovina': 'ba',
+        'Botswana': 'bw',
+        'Brazil': 'br',
+        'Brunei Darussalam': 'bn',
+        'Bulgaria': 'bg',
+        'Burkina Faso': 'bf',
+        'Burundi': 'bi',
+        'Cabo Verde': 'cv',
+        'Cambodia': 'kh',
+        'Cameroon': 'cm',
+        'Canada': 'ca',
+        'Central African Republic': 'cf',
+        'Chad': 'td',
+        'Chile': 'cl',
+        'China': 'cn',
+        'Colombia': 'co',
+        'Comoros': 'km',
+        'Congo': 'cg',
+        'Costa Rica': 'cr',
+        'Cote d\'Ivoire': 'ci',
+        'Croatia': 'hr',
+        'Cuba': 'cu',
+        'Cyprus': 'cy',
+        'Czechia': 'cz',
+        'Democratic People\'s Republic of Korea': 'kp',
+        'Democratic Republic of the Congo': 'cd',
+        'Denmark': 'dk',
+        'Djibouti': 'dj',
+        'Dominica': 'dm',
+        'Dominican Republic': 'do',
+        'Ecuador': 'ec',
+        'Egypt': 'eg',
+        'El Salvador': 'sv',
+        'Equatorial Guinea': 'gq',
+        'Eritrea': 'er',
+        'Estonia': 'ee',
+        'Eswatini': 'sz',
+        'Ethiopia': 'et',
+        'Fiji': 'fj',
+        'Finland': 'fi',
+        'France': 'fr',
+        'Gabon': 'ga',
+        'Gambia': 'gm',
+        'Georgia': 'ge',
+        'Germany': 'de',
+        'Ghana': 'gh',
+        'Greece': 'gr',
+        'Grenada': 'gd',
+        'Guatemala': 'gt',
+        'Guinea': 'gn',
+        'Guinea-Bissau': 'gw',
+        'Guyana': 'gy',
+        'Haiti': 'ht',
+        'Honduras': 'hn',
+        'Hungary': 'hu',
+        'Iceland': 'is',
+        'India': 'in',
+        'Indonesia': 'id',
+        'Iran': 'ir',
+        'Iraq': 'iq',
+        'Ireland': 'ie',
+        'Israel': 'il',
+        'Italy': 'it',
+        'Jamaica': 'jm',
+        'Japan': 'jp',
+        'Jordan': 'jo',
+        'Kazakhstan': 'kz',
+        'Kenya': 'ke',
+        'Kiribati': 'ki',
+        'Kuwait': 'kw',
+        'Kyrgyzstan': 'kg',
+        'Lao People\'s Democratic Republic': 'la',
+        'Latvia': 'lv',
+        'Lebanon': 'lb',
+        'Lesotho': 'ls',
+        'Liberia': 'lr',
+        'Libya': 'ly',
+        'Liechtenstein': 'li',
+        'Lithuania': 'lt',
+        'Luxembourg': 'lu',
+        'Madagascar': 'mg',
+        'Malawi': 'mw',
+        'Malaysia': 'my',
+        'Maldives': 'mv',
+        'Mali': 'ml',
+        'Malta': 'mt',
+        'Marshall Islands': 'mh',
+        'Mauritania': 'mr',
+        'Mauritius': 'mu',
+        'Mexico': 'mx',
+        'Micronesia': 'fm',
+        'Monaco': 'mc',
+        'Mongolia': 'mn',
+        'Montenegro': 'me',
+        'Morocco': 'ma',
+        'Mozambique': 'mz',
+        'Myanmar': 'mm',
+        'Namibia': 'na',
+        'Nauru': 'nr',
+        'Nepal': 'np',
+        'Netherlands': 'nl',
+        'New Zealand': 'nz',
+        'Nicaragua': 'ni',
+        'Niger': 'ne',
+        'Nigeria': 'ng',
+        'North Macedonia': 'mk',
+        'Norway': 'no',
+        'Oman': 'om',
+        'Pakistan': 'pk',
+        'Palau': 'pw',
+        'Panama': 'pa',
+        'Papua New Guinea': 'pg',
+        'Paraguay': 'py',
+        'Peru': 'pe',
+        'Philippines': 'ph',
+        'Poland': 'pl',
+        'Portugal': 'pt',
+        'Qatar': 'qa',
+        'Republic of Korea': 'kr',
+        'Republic of Moldova': 'md',
+        'Romania': 'ro',
+        'Russian Federation': 'ru',
+        'Rwanda': 'rw',
+        'Saint Kitts and Nevis': 'kn',
+        'Saint Lucia': 'lc',
+        'Saint Vincent and the Grenadines': 'vc',
+        'Samoa': 'ws',
+        'San Marino': 'sm',
+        'Sao Tome and Principe': 'st',
+        'Saudi Arabia': 'sa',
+        'Senegal': 'sn',
+        'Serbia': 'rs',
+        'Seychelles': 'sc',
+        'Sierra Leone': 'sl',
+        'Singapore': 'sg',
+        'Slovakia': 'sk',
+        'Slovenia': 'si',
+        'Solomon Islands': 'sb',
+        'Somalia': 'so',
+        'South Africa': 'za',
+        'South Sudan': 'ss',
+        'Spain': 'es',
+        'Sri Lanka': 'lk',
+        'Sudan': 'sd',
+        'Suriname': 'sr',
+        'Sweden': 'se',
+        'Switzerland': 'ch',
+        'Syrian Arab Republic': 'sy',
+        'Tajikistan': 'tj',
+        'Thailand': 'th',
+        'Timor-Leste': 'tl',
+        'Togo': 'tg',
+        'Tonga': 'to',
+        'Trinidad and Tobago': 'tt',
+        'Tunisia': 'tn',
+        'Turkiye': 'tr',
+        'Turkmenistan': 'tm',
+        'Tuvalu': 'tv',
+        'Uganda': 'ug',
+        'Ukraine': 'ua',
+        'United Arab Emirates': 'ae',
+        'United Kingdom': 'gb',
+        'United Republic of Tanzania': 'tz',
+        'United States': 'us',
+        'Uruguay': 'uy',
+        'Uzbekistan': 'uz',
+        'Vanuatu': 'vu',
+        'Venezuela': 've',
+        'Viet Nam': 'vn',
+        'Yemen': 'ye',
+        'Zambia': 'zm',
+        'Zimbabwe': 'zw'
+      };
+
+      // Additional observers, non-UN territories, and common MUN name aliases
+      const EXTRA_ISO_ALIASES = {
+        'State of Palestine': 'ps',
+        'Palestine': 'ps',
+        'Holy See': 'va',
+        'Vatican City': 'va',
+        'Sahrawi Arab Democratic Republic': 'eh',
+        'Western Sahara': 'eh',
+        'Taiwan': 'tw',
+        'Kosovo': 'xk',
+        'Russia': 'ru',
+        'USA': 'us',
+        'United States of America': 'us',
+        'UK': 'gb',
+        'Britain': 'gb',
+        'South Korea': 'kr',
+        'North Korea': 'kp',
+        'Turkey': 'tr',
+        'Vietnam': 'vn',
+        'Syria': 'sy',
+        'Laos': 'la',
+        'Tanzania': 'tz',
+        'Moldova': 'md',
+        'Brunei': 'bn',
+        'DRC': 'cd',
+        'Republic of the Congo': 'cg',
+        'Ivory Coast': 'ci',
+        'Cape Verde': 'cv',
+        'Czech Republic': 'cz',
+        'UAE': 'ae',
+        'East Timor': 'tl'
+      };
+
+      const NORMALIZED_ISO_MAP = {};
+      Object.keys(UN_STATES_ISO).forEach(function (k) {
+        NORMALIZED_ISO_MAP[k.toLowerCase()] = UN_STATES_ISO[k];
+      });
+      Object.keys(EXTRA_ISO_ALIASES).forEach(function (k) {
+        NORMALIZED_ISO_MAP[k.toLowerCase()] = EXTRA_ISO_ALIASES[k];
+      });
+
+      const PRESET_GA_193 = Object.keys(UN_STATES_ISO);
+
+      const PRESET_UNSC_15 = [
+        'Bahrain', 'China', 'Colombia', 'Democratic Republic of the Congo',
+        'Denmark', 'France', 'Greece', 'Latvia', 'Liberia', 'Pakistan',
+        'Panama', 'Russian Federation', 'Somalia', 'United Kingdom', 'United States'
+      ];
+
+      const PRESET_UNODC_40 = [
+        'Algeria', 'Argentina', 'Australia', 'Austria', 'Belgium', 'Brazil',
+        'Canada', 'Chile', 'China', 'Colombia', 'Egypt', 'Finland',
+        'France', 'Germany', 'Ghana', 'India', 'Indonesia', 'Iran',
+        'Italy', 'Japan', 'Kenya', 'Malaysia', 'Mexico', 'Morocco',
+        'Netherlands', 'Nigeria', 'Norway', 'Pakistan', 'Peru', 'Philippines',
+        'Poland', 'Qatar', 'Republic of Korea', 'Russian Federation', 'Saudi Arabia',
+        'South Africa', 'Spain', 'Thailand', 'United Kingdom', 'United States'
+      ];
+
+      const QUICK_BUNDLES = [
+        {
+          id: 'p5',
+          label: 'P5',
+          members: ['China', 'France', 'Russian Federation', 'United Kingdom', 'United States']
+        },
+        {
+          id: 'g7',
+          label: 'G7',
+          members: ['Canada', 'France', 'Germany', 'Italy', 'Japan', 'United Kingdom', 'United States']
+        },
+        {
+          id: 'brics',
+          label: 'BRICS+',
+          members: [
+            'Brazil', 'China', 'Egypt', 'Ethiopia', 'India',
+            'Indonesia', 'Iran', 'Russian Federation', 'South Africa', 'United Arab Emirates'
+          ]
+        },
+        {
+          id: 'asean',
+          label: 'ASEAN',
+          members: [
+            'Brunei Darussalam', 'Cambodia', 'Indonesia', 'Lao People\'s Democratic Republic',
+            'Malaysia', 'Myanmar', 'Philippines', 'Singapore', 'Thailand', 'Timor-Leste', 'Viet Nam'
+          ]
+        },
+        {
+          id: 'opec',
+          label: 'OPEC',
+          members: [
+            'Algeria', 'Congo', 'Equatorial Guinea', 'Gabon', 'Iran', 'Iraq',
+            'Kuwait', 'Libya', 'Nigeria', 'Saudi Arabia', 'United Arab Emirates', 'Venezuela'
+          ]
+        },
+        {
+          id: 'unsc2026',
+          label: 'UNSC 2026',
+          members: PRESET_UNSC_15
+        },
+        {
+          id: 'g20',
+          label: 'G20',
+          members: [
+            'Argentina', 'Australia', 'Brazil', 'Canada', 'China', 'France', 'Germany',
+            'India', 'Indonesia', 'Italy', 'Japan', 'Mexico', 'Republic of Korea',
+            'Russian Federation', 'Saudi Arabia', 'South Africa', 'Turkiye',
+            'United Kingdom', 'United States'
+          ]
+        },
+        {
+          id: 'arableague',
+          label: 'Arab League',
+          members: [
+            'Algeria', 'Bahrain', 'Comoros', 'Djibouti', 'Egypt', 'Iraq', 'Jordan',
+            'Kuwait', 'Lebanon', 'Libya', 'Mauritania', 'Morocco', 'Oman',
+            'State of Palestine', 'Qatar', 'Saudi Arabia', 'Somalia', 'Sudan',
+            'Syrian Arab Republic', 'Tunisia', 'United Arab Emirates', 'Yemen'
+          ]
+        },
+        {
+          id: 'eu',
+          label: 'EU',
+          members: [
+            'Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Cyprus', 'Czechia', 'Denmark',
+            'Estonia', 'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Ireland',
+            'Italy', 'Latvia', 'Lithuania', 'Luxembourg', 'Malta', 'Netherlands',
+            'Poland', 'Portugal', 'Romania', 'Slovakia', 'Slovenia', 'Spain', 'Sweden'
+          ]
+        },
+        {
+          id: 'nato',
+          label: 'NATO',
+          members: [
+            'Albania', 'Belgium', 'Bulgaria', 'Canada', 'Croatia', 'Czechia', 'Denmark',
+            'Estonia', 'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Iceland',
+            'Italy', 'Latvia', 'Lithuania', 'Luxembourg', 'Montenegro', 'Netherlands',
+            'North Macedonia', 'Norway', 'Poland', 'Portugal', 'Romania', 'Slovakia',
+            'Slovenia', 'Spain', 'Sweden', 'Turkiye', 'United Kingdom', 'United States'
+          ]
+        },
+        {
+          id: 'unodc',
+          label: 'UNODC',
+          members: PRESET_UNODC_40
+        },
+        {
+          id: 'au',
+          label: 'AU',
+          members: [
+            'Algeria', 'Angola', 'Benin', 'Botswana', 'Burkina Faso', 'Burundi',
+            'Cabo Verde', 'Cameroon', 'Central African Republic', 'Chad', 'Comoros',
+            'Congo', 'Cote d\'Ivoire', 'Democratic Republic of the Congo', 'Djibouti',
+            'Egypt', 'Equatorial Guinea', 'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon',
+            'Gambia', 'Ghana', 'Guinea', 'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia',
+            'Libya', 'Madagascar', 'Malawi', 'Mali', 'Mauritania', 'Mauritius', 'Morocco',
+            'Mozambique', 'Namibia', 'Niger', 'Nigeria', 'Rwanda',
+            'Sahrawi Arab Democratic Republic', 'Sao Tome and Principe', 'Senegal',
+            'Seychelles', 'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan',
+            'Sudan', 'Togo', 'Tunisia', 'Uganda', 'United Republic of Tanzania',
+            'Zambia', 'Zimbabwe'
+          ]
+        },
+        {
+          id: 'ga193',
+          label: 'GA 193',
+          members: PRESET_GA_193
+        }
+      ];
+
+      /* ==================== INLINE MONOCHROME SVG GLOBE FALLBACK ==================== */
+      const GLOBE_SVG_DATA_URI =
+        'data:image/svg+xml,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="14" viewBox="0 0 20 14">' +
+          '<rect width="20" height="14" fill="#EFEFE9"/>' +
+          '<circle cx="10" cy="7" r="4.8" fill="none" stroke="#586274" stroke-width="1"/>' +
+          '<ellipse cx="10" cy="7" rx="2.2" ry="4.8" fill="none" stroke="#586274" stroke-width="0.9"/>' +
+          '<line x1="5.2" y1="7" x2="14.8" y2="7" stroke="#586274" stroke-width="0.9"/>' +
+          '</svg>'
+        );
+
+      window.__MUN_GLOBE_FALLBACK__ = GLOBE_SVG_DATA_URI;
+
+      function getCountryIso(name) {
+        if (!name) return null;
+        return NORMALIZED_ISO_MAP[String(name).trim().toLowerCase()] || null;
+      }
+
+      function renderFlagHtml(name) {
+        const iso = getCountryIso(name);
+        if (!iso) {
+          return '<img class="flag-img" src="' + GLOBE_SVG_DATA_URI + '" alt="" width="20" height="14">';
+        }
+        return (
+          '<img class="flag-img" src="https://flagcdn.com/w40/' + iso + '.png" alt="" width="20" height="14" ' +
+          'onerror="this.onerror=null;this.src=window.__MUN_GLOBE_FALLBACK__;">'
+        );
+      }
+
+      function renderDelegationHtml(name, center) {
+        const cls = center ? 'delegation-cell-center' : 'delegation-cell';
+        return '<span class="' + cls + '">' + renderFlagHtml(name) + '<span>' + escapeHtml(name) + '</span></span>';
+      }
+
+      /* ==================== STORAGE KEYS & CONSTANTS ==================== */
+      const LS_STATE_KEY = 'mun_secretariat_session_v1';
+      const LS_THEME_KEY = 'mun_secretariat_theme_v1';
+      const SS_DELEGATE_KEY = 'mun_secretariat_delegate_v1';
+
+      const MOTION_PRIORITY = {
+        unmod: 1,
+        mod: 2,
+        extension: 3,
+        closure: 4
+      };
+
+      const MOTION_LABELS = {
+        unmod: 'Unmoderated Caucus',
+        mod: 'Moderated Caucus',
+        extension: 'Extension of Caucus',
+        closure: 'Closure of Debate'
+      };
+
+      /* ==================== SAFE STORAGE HELPERS ==================== */
+      function lsGet(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function lsSet(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) {}
+      }
+      function lsRemove(key) {
+        try { window.localStorage.removeItem(key); } catch (e) {}
+      }
+      function ssGet(key) {
+        try { return window.sessionStorage.getItem(key); } catch (e) { return null; }
+      }
+      function ssSet(key, val) {
+        try { window.sessionStorage.setItem(key, val); } catch (e) {}
+      }
+      function ssRemove(key) {
+        try { window.sessionStorage.removeItem(key); } catch (e) {}
+      }
+
+      /* ==================== UTILITY FUNCTIONS ==================== */
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < 6; i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function formatTime(totalSeconds) {
+        const clamped = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const bar = document.getElementById('toastBar');
+        const item = document.createElement('div');
+        item.className = 'toast-item';
+        item.textContent = msg;
+        bar.appendChild(item);
+        window.setTimeout(function () {
+          if (item.parentNode) item.parentNode.removeChild(item);
+        }, 3200);
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Copied room code: ' + text);
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied room code: ' + text);
+        } catch (e) {
+          showToast('Room code: ' + text);
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* ==================== WEB AUDIO API GAVEL STRIKE ==================== */
+      let audioCtx = null;
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playSingleKnock(ctx, startTime, gainScale) {
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(275, startTime);
+        osc.frequency.exponentialRampToValueAtTime(115, startTime + 0.085);
+
+        oscGain.gain.setValueAtTime(0.001, startTime);
+        oscGain.gain.linearRampToValueAtTime(0.65 * gainScale, startTime + 0.004);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.11);
+
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.12);
+
+        const bufLen = Math.floor(ctx.sampleRate * 0.05);
+        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.18));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(920, startTime);
+        filter.Q.setValueAtTime(2.6, startTime);
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.55 * gainScale, startTime);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.048);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(startTime);
+        noise.stop(startTime + 0.05);
+      }
+
+      function playGavelStrike() {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          playSingleKnock(ctx, now, 1.0);
+          playSingleKnock(ctx, now + 0.19, 0.85);
+        } catch (e) {}
+      }
+
+      /* ==================== CLEAN SESSION STATE FACTORY ==================== */
+      function createCleanSessionState(config) {
+        const roster = (config.roster || []).slice();
+        const rollCall = {};
+        roster.forEach(function (country) {
+          rollCall[country] = 'present';
+        });
+        const gslSecs = Math.max(15, Math.min(900, Number(config.defaultSeconds) || 90));
+        return {
+          roomCode: config.roomCode || generateRoomCode(),
+          committeeName: (config.committeeName || '').trim() || 'Untitled Committee',
+          topic: (config.topic || '').trim() || 'General Debate',
+          chairs: Array.isArray(config.chairs) ? config.chairs.slice() : [],
+          roster: roster,
+          rollCall: rollCall,
+          gsl: {
+            defaultSeconds: gslSecs,
+            queue: [],
+            currentSpeaker: '',
+            remaining: gslSecs,
+            running: false,
+            endAt: null,
+            yieldState: ''
+          },
+          motions: [],
+          activeCaucus: null,
+          voting: {
+            title: 'Draft Resolution 1.1',
+            category: 'substantive',
+            threshold: 'simple',
+            isOpen: false,
+            votes: {},
+            voteSources: {},
+            activeCountry: null
+          }
+        };
+      }
+
+      function loadSavedChairState() {
+        const raw = lsGet(LS_STATE_KEY);
+        if (!raw) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.roster) || parsed.roster.length === 0 || !parsed.roomCode) {
+            return null;
+          }
+          if (!Array.isArray(parsed.chairs)) parsed.chairs = [];
+          if (parsed.gsl && parsed.gsl.running) {
+            parsed.gsl.running = false;
+            parsed.gsl.endAt = null;
+          }
+          if (parsed.activeCaucus) {
+            parsed.activeCaucus.totalRunning = false;
+            parsed.activeCaucus.totalEndAt = null;
+            parsed.activeCaucus.speakerRunning = false;
+            parsed.activeCaucus.speakerEndAt = null;
+          }
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      /* ==================== APPLICATION STATE ==================== */
+      let state = loadSavedChairState(); // null when no saved session exists
+      let mode = 'launch'; // 'launch' | 'chair' | 'delegate'
+      let activeTab = 'rollcall';
+
+      // Create Session Builder draft state
+      let builderDraft = {
+        committeeName: '',
+        topic: '',
+        defaultSeconds: 90,
+        chairs: [],
+        roster: []
+      };
+
+      // Delegate session state
+      let delegateSession = {
+        roomCode: '',
+        delegation: '',
+        syncedState: null,
+        showVotePanel: false
+      };
+
+      // PeerJS runtime objects
+      let hostPeer = null;
+      let hostRetryTimer = null;
+      const hostConnections = new Map();
+
+      let clientPeer = null;
+      let clientConn = null;
+      let clientReconnectTimer = null;
+
+      let masterTickInterval = null;
+      let pendingConfirmCallback = null;
+
+      /* ==================== QUORUM & SORTING LOGIC ==================== */
+      function computeQuorum(targetState) {
+        const s = targetState || state;
+        if (!s || !Array.isArray(s.roster)) {
+          return { total: 0, present: 0, pv: 0, absent: 0, simpleMaj: 0, twoThirdsMaj: 0 };
+        }
+        let present = 0;
+        let pv = 0;
+        let absent = 0;
+        s.roster.forEach(function (c) {
+          const st = s.rollCall[c] || 'absent';
+          if (st === 'present_voting') {
+            present++;
+            pv++;
+          } else if (st === 'present') {
+            present++;
+          } else {
+            absent++;
+          }
+        });
+        const simpleMaj = present > 0 ? Math.floor(present / 2) + 1 : 0;
+        const twoThirdsMaj = present > 0 ? Math.ceil((2 * present) / 3) : 0;
+        return {
+          total: s.roster.length,
+          present: present,
+          pv: pv,
+          absent: absent,
+          simpleMaj: simpleMaj,
+          twoThirdsMaj: twoThirdsMaj
+        };
+      }
+
+      function getPresentDelegations(targetState) {
+        const s = targetState || state;
+        if (!s || !Array.isArray(s.roster)) return [];
+        return s.roster.filter(function (c) {
+          const st = s.rollCall[c] || 'absent';
+          return st === 'present' || st === 'present_voting';
+        });
+      }
+
+      function sortMotionsInPlace(motionsArr) {
+        if (!Array.isArray(motionsArr)) return;
+        motionsArr.sort(function (a, b) {
+          const pa = MOTION_PRIORITY[a.type] || 99;
+          const pb = MOTION_PRIORITY[b.type] || 99;
+          if (pa !== pb) return pa - pb;
+          const ta = Number(a.totalMinutes) || 0;
+          const tb = Number(b.totalMinutes) || 0;
+          if (tb !== ta) return tb - ta;
+          const sa = Number(a.speakerSeconds) || 0;
+          const sb = Number(b.speakerSeconds) || 0;
+          return sb - sa;
+        });
+      }
+
+      /* ==================== SAVE & BROADCAST ==================== */
+      function saveAndBroadcast() {
+        if (!state) return;
+        lsSet(LS_STATE_KEY, JSON.stringify(state));
+        if (mode !== 'chair') return;
+        const payload = {
+          type: 'STATE_SYNC',
+          state: state,
+          sentAt: Date.now()
+        };
+        hostConnections.forEach(function (entry) {
+          if (entry.conn && entry.conn.open) {
+            try { entry.conn.send(payload); } catch (e) {}
+          }
+        });
+      }
+
+      function setSyncStatus(text, styleClass) {
+        const el = document.getElementById('syncStatusTag');
+        el.textContent = text;
+        el.className = 'status-tag' + (styleClass ? ' ' + styleClass : '');
+      }
+
+      function updateConnectedDelegatesUI() {
+        const count = hostConnections.size;
+        const tag = document.getElementById('peerCountTag');
+        tag.textContent = 'DELEGATES: ' + count;
+
+        const listEl = document.getElementById('connectedDelegatesList');
+        if (!listEl) return;
+        if (count === 0) {
+          listEl.className = 'empty-state';
+          listEl.style.padding = '14px';
+          listEl.textContent = 'No delegates connected yet. Share the 6-character room code above.';
+          return;
+        }
+        listEl.className = 'queue-list';
+        listEl.style.padding = '0';
+        const rows = [];
+        hostConnections.forEach(function (entry, peerId) {
+          const delName = entry.delegation || 'Unassigned Delegate';
+          rows.push(
+            '<div class="queue-item">' +
+              '<div class="queue-main">' +
+                '<div class="queue-title">' + renderDelegationHtml(delName) + '</div>' +
+                '<div class="queue-sub mono">' + escapeHtml(peerId) + '</div>' +
+              '</div>' +
+              '<span class="status-tag live">CONNECTED</span>' +
+            '</div>'
+          );
+        });
+        listEl.innerHTML = rows.join('');
+      }
+
+      /* ==================== PEERJS HOST (CHAIR) ==================== */
+      function teardownHostPeer() {
+        if (hostRetryTimer) {
+          window.clearTimeout(hostRetryTimer);
+          hostRetryTimer = null;
+        }
+        hostConnections.forEach(function (entry) {
+          try { entry.conn.close(); } catch (e) {}
+        });
+        hostConnections.clear();
+        if (hostPeer) {
+          try { hostPeer.destroy(); } catch (e) {}
+          hostPeer = null;
+        }
+        updateConnectedDelegatesUI();
+      }
+
+      function initHostPeer() {
+        if (mode !== 'chair' || !state) return;
+        teardownHostPeer();
+
+        if (typeof window.Peer === 'undefined') {
+          setSyncStatus('OFFLINE (LOCAL)', 'reconnecting');
+          return;
+        }
+
+        const peerId = 'mun-session-' + state.roomCode;
+        setSyncStatus('CONNECTING', '');
+
+        try {
+          hostPeer = new window.Peer(peerId);
+        } catch (e) {
+          setSyncStatus('SYNC UNAVAILABLE', 'error');
+          return;
+        }
+
+        hostPeer.on('open', function () {
+          if (mode !== 'chair') return;
+          setSyncStatus('HOSTING LIVE', 'live');
+          updateConnectedDelegatesUI();
+        });
+
+        hostPeer.on('connection', function (conn) {
+          if (mode !== 'chair' || !state) {
+            try { conn.close(); } catch (e) {}
+            return;
+          }
+          conn.on('open', function () {
+            hostConnections.set(conn.peer, { conn: conn, delegation: 'Connecting...' });
+            updateConnectedDelegatesUI();
+            try {
+              conn.send({ type: 'STATE_SYNC', state: state, sentAt: Date.now() });
+            } catch (e) {}
+          });
+
+          conn.on('data', function (msg) {
+            handleDelegateMessage(conn, msg);
+          });
+
+          conn.on('close', function () {
+            hostConnections.delete(conn.peer);
+            updateConnectedDelegatesUI();
+          });
+
+          conn.on('error', function () {
+            hostConnections.delete(conn.peer);
+            updateConnectedDelegatesUI();
+          });
+        });
+
+        hostPeer.on('error', function (err) {
+          if (mode !== 'chair') return;
+          if (err && err.type === 'unavailable-id') {
+            setSyncStatus('RECLAIMING ID...', 'reconnecting');
+            if (hostPeer) {
+              try { hostPeer.destroy(); } catch (e) {}
+              hostPeer = null;
+            }
+            hostRetryTimer = window.setTimeout(function () {
+              initHostPeer();
+            }, 1000);
+          } else {
+            setSyncStatus('SYNC RETRYING', 'reconnecting');
+            hostRetryTimer = window.setTimeout(function () {
+              initHostPeer();
+            }, 3000);
+          }
+        });
+
+        hostPeer.on('disconnected', function () {
+          if (mode !== 'chair' || !hostPeer || hostPeer.destroyed) return;
+          setSyncStatus('RECONNECTING', 'reconnecting');
+          try { hostPeer.reconnect(); } catch (e) {}
+        });
+      }
+
+      function handleDelegateMessage(conn, msg) {
+        if (!msg || typeof msg !== 'object' || !state) return;
+        const entry = hostConnections.get(conn.peer);
+
+        if (msg.type === 'IDENTIFY') {
+          if (entry) {
+            entry.delegation = String(msg.delegation || 'Observer').trim();
+            updateConnectedDelegatesUI();
+          }
+          try {
+            conn.send({ type: 'STATE_SYNC', state: state, sentAt: Date.now() });
+          } catch (e) {}
+          return;
+        }
+
+        if (msg.type === 'RAISE_PLACARD') {
+          const country = String(msg.country || '').trim();
+          if (!country) return;
+          const alreadyIn = state.gsl.queue.some(function (item) { return item.country === country; });
+          if (!alreadyIn) {
+            state.gsl.queue.push({
+              id: 'sp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              country: country,
+              source: 'delegate'
+            });
+            if (!state.gsl.currentSpeaker) {
+              state.gsl.currentSpeaker = country;
+              state.gsl.remaining = state.gsl.defaultSeconds;
+            }
+            showToast('Placard raised: ' + country + ' added to GSL');
+            saveAndBroadcast();
+            renderAll();
+          }
+          return;
+        }
+
+        if (msg.type === 'PROPOSE_MOTION') {
+          const m = msg.motion;
+          if (!m || !MOTION_PRIORITY[m.type]) return;
+          state.motions.push({
+            id: 'mot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            type: m.type,
+            proposer: String(m.proposer || 'Delegate').trim(),
+            totalMinutes: Math.max(1, Math.min(60, Number(m.totalMinutes) || 10)),
+            speakerSeconds: m.type === 'mod' ? Math.max(15, Math.min(300, Number(m.speakerSeconds) || 60)) : 0,
+            topic: String(m.topic || '').trim() || MOTION_LABELS[m.type],
+            source: 'delegate'
+          });
+          sortMotionsInPlace(state.motions);
+          showToast('Motion received from ' + (m.proposer || 'Delegate'));
+          saveAndBroadcast();
+          renderAll();
+          return;
+        }
+
+        if (msg.type === 'CAST_VOTE') {
+          if (!state.voting.isOpen) return;
+          const country = String(msg.country || '').trim();
+          const voteVal = msg.vote;
+          if (!country || ['for', 'against', 'abstain'].indexOf(voteVal) === -1) return;
+
+          const rcStatus = state.rollCall[country] || 'absent';
+          if (rcStatus === 'absent') return;
+          if (voteVal === 'abstain' && (rcStatus === 'present_voting' || state.voting.category === 'procedural')) {
+            return;
+          }
+          state.voting.votes[country] = voteVal;
+          state.voting.voteSources[country] = 'delegate';
+          showToast('Live vote recorded: ' + country + ' (' + voteVal.toUpperCase() + ')');
+          saveAndBroadcast();
+          renderAll();
+        }
+      }
+
+      /* ==================== PEERJS CLIENT (DELEGATE) ==================== */
+      function teardownClientPeer() {
+        if (clientReconnectTimer) {
+          window.clearTimeout(clientReconnectTimer);
+          clientReconnectTimer = null;
+        }
+        if (clientConn) {
+          try { clientConn.close(); } catch (e) {}
+          clientConn = null;
+        }
+        if (clientPeer) {
+          try { clientPeer.destroy(); } catch (e) {}
+          clientPeer = null;
+        }
+      }
+
+      function scheduleDelegateReconnect() {
+        if (mode !== 'delegate' || !delegateSession.roomCode) return;
+        setSyncStatus('RECONNECTING', 'reconnecting');
+        if (clientReconnectTimer) window.clearTimeout(clientReconnectTimer);
+        clientReconnectTimer = window.setTimeout(function () {
+          connectDelegateToHost();
+        }, 2000);
+      }
+
+      function connectDelegateToHost() {
+        if (mode !== 'delegate' || !delegateSession.roomCode) return;
+        if (clientReconnectTimer) {
+          window.clearTimeout(clientReconnectTimer);
+          clientReconnectTimer = null;
+        }
+        if (typeof window.Peer === 'undefined') {
+          setSyncStatus('OFFLINE', 'error');
+          return;
+        }
+
+        const hostId = 'mun-session-' + delegateSession.roomCode;
+        setSyncStatus('RECONNECTING', 'reconnecting');
+
+        if (!clientPeer || clientPeer.destroyed) {
+          try {
+            clientPeer = new window.Peer();
+          } catch (e) {
+            scheduleDelegateReconnect();
+            return;
+          }
+
+          clientPeer.on('open', function () {
+            openDelegateDataChannel(hostId);
+          });
+
+          clientPeer.on('error', function () {
+            scheduleDelegateReconnect();
+          });
+
+          clientPeer.on('disconnected', function () {
+            if (mode === 'delegate') scheduleDelegateReconnect();
+          });
+        } else if (clientPeer.open) {
+          openDelegateDataChannel(hostId);
+        } else {
+          scheduleDelegateReconnect();
+        }
+      }
+
+      function openDelegateDataChannel(hostId) {
+        if (mode !== 'delegate' || !clientPeer || clientPeer.destroyed) return;
+        if (clientConn) {
+          try { clientConn.close(); } catch (e) {}
+          clientConn = null;
+        }
+        try {
+          clientConn = clientPeer.connect(hostId, { reliable: true });
+        } catch (e) {
+          scheduleDelegateReconnect();
+          return;
+        }
+
+        clientConn.on('open', function () {
+          if (mode !== 'delegate') return;
+          setSyncStatus('CONNECTED', 'live');
+          try {
+            clientConn.send({
+              type: 'IDENTIFY',
+              delegation: delegateSession.delegation || 'Unassigned Delegate'
+            });
+          } catch (e) {}
+        });
+
+        clientConn.on('data', function (msg) {
+          if (msg && msg.type === 'STATE_SYNC' && msg.state) {
+            delegateSession.syncedState = msg.state;
+            renderAll();
+          }
+        });
+
+        clientConn.on('close', function () {
+          if (mode === 'delegate') scheduleDelegateReconnect();
+        });
+
+        clientConn.on('error', function () {
+          if (mode === 'delegate') scheduleDelegateReconnect();
+        });
+      }
+
+      function sendDelegateAction(payload) {
+        if (!clientConn || !clientConn.open) {
+          showToast('Connection to Chair is reconnecting. Please retry in a moment.');
+          scheduleDelegateReconnect();
+          return false;
+        }
+        try {
+          clientConn.send(payload);
+          return true;
+        } catch (e) {
+          scheduleDelegateReconnect();
+          return false;
+        }
+      }
+
+      function enterDelegateMode(code, delegation) {
+        const cleanCode = String(code || '').trim().toUpperCase();
+        const cleanDel = String(delegation || '').trim();
+        if (cleanCode.length !== 6) {
+          showToast('Enter a valid 6-character room code.');
+          return;
+        }
+        teardownHostPeer();
+        mode = 'delegate';
+        delegateSession.roomCode = cleanCode;
+        delegateSession.delegation = cleanDel;
+        delegateSession.syncedState = null;
+        delegateSession.showVotePanel = false;
+        ssSet(SS_DELEGATE_KEY, JSON.stringify({ roomCode: cleanCode, delegation: cleanDel }));
+        renderAll();
+        connectDelegateToHost();
+      }
+
+      function leaveDelegateMode() {
+        teardownClientPeer();
+        ssRemove(SS_DELEGATE_KEY);
+        delegateSession.roomCode = '';
+        delegateSession.delegation = '';
+        delegateSession.syncedState = null;
+        if (state) {
+          mode = 'chair';
+          renderAll();
+          initHostPeer();
+          showToast('Returned to Chair Console.');
+        } else {
+          mode = 'launch';
+          setSyncStatus('STANDBY', '');
+          renderAll();
+          showToast('Returned to Session Builder.');
+        }
+      }
+
+      /* ==================== MASTER TIMER TICK ==================== */
+      function startMasterTick() {
+        if (masterTickInterval) window.clearInterval(masterTickInterval);
+        masterTickInterval = window.setInterval(function () {
+          const now = Date.now();
+          let chairChanged = false;
+
+          if (mode === 'chair' && state) {
+            if (state.gsl.running && state.gsl.endAt) {
+              const rem = Math.max(0, Math.ceil((state.gsl.endAt - now) / 1000));
+              if (rem !== state.gsl.remaining) {
+                state.gsl.remaining = rem;
+                if (rem === 0) {
+                  state.gsl.running = false;
+                  state.gsl.endAt = null;
+                  playGavelStrike();
+                  showToast('Time elapsed for ' + (state.gsl.currentSpeaker || 'speaker'));
+                  chairChanged = true;
+                }
+                renderGslTimerOnly();
+              }
+            }
+
+            if (state.activeCaucus) {
+              const ac = state.activeCaucus;
+              if (ac.totalRunning && ac.totalEndAt) {
+                const remT = Math.max(0, Math.ceil((ac.totalEndAt - now) / 1000));
+                if (remT !== ac.totalRemaining) {
+                  ac.totalRemaining = remT;
+                  if (remT === 0) {
+                    ac.totalRunning = false;
+                    ac.totalEndAt = null;
+                    ac.speakerRunning = false;
+                    ac.speakerEndAt = null;
+                    playGavelStrike();
+                    showToast('Total caucus time has elapsed.');
+                    chairChanged = true;
+                  }
+                  renderCaucusTimersOnly();
+                }
+              }
+              if (ac.type === 'mod' && ac.speakerRunning && ac.speakerEndAt) {
+                const remS = Math.max(0, Math.ceil((ac.speakerEndAt - now) / 1000));
+                if (remS !== ac.speakerRemaining) {
+                  ac.speakerRemaining = remS;
+                  if (remS === 0) {
+                    ac.speakerRunning = false;
+                    ac.speakerEndAt = null;
+                    playGavelStrike();
+                    showToast('Caucus speaker time has elapsed.');
+                    chairChanged = true;
+                  }
+                  renderCaucusTimersOnly();
+                }
+              }
+            }
+
+            if (chairChanged) {
+              saveAndBroadcast();
+              renderAll();
+            }
+          } else if (mode === 'delegate' && delegateSession.syncedState) {
+            renderDelegateTimerOnly();
+          }
+        }, 250);
+      }
+
+      /* ==================== LAUNCH BUILDER RENDERING ==================== */
+      function populateDatalist() {
+        const dl = document.getElementById('allUnStatesDatalist');
+        dl.innerHTML = PRESET_GA_193.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">';
+        }).join('');
+      }
+
+      function renderQuickBundles() {
+        const grid = document.getElementById('builderBundlesGrid');
+        grid.innerHTML = QUICK_BUNDLES.map(function (b) {
+          return (
+            '<button type="button" class="bundle-btn" data-bundle-id="' + escapeHtml(b.id) + '">' +
+              '<span>' + escapeHtml(b.label) + '</span>' +
+              '<span class="bundle-count">(+' + b.members.length + ')</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderLaunchBuilder() {
+        // Preview header
+        const nameVal = builderDraft.committeeName.trim() || 'Untitled Committee';
+        const topicVal = builderDraft.topic.trim() || 'Agenda topic not yet specified';
+        document.getElementById('builderPreviewName').textContent = nameVal;
+        document.getElementById('builderPreviewTopic').textContent = topicVal;
+
+        const chairsPreviewEl = document.getElementById('builderPreviewChairs');
+        if (builderDraft.chairs.length > 0) {
+          chairsPreviewEl.textContent = 'CHAIRS: ' + builderDraft.chairs.join(' / ');
+          chairsPreviewEl.classList.remove('hidden');
+        } else {
+          chairsPreviewEl.textContent = '';
+          chairsPreviewEl.classList.add('hidden');
+        }
+
+        // Chair tags
+        const chairsContainer = document.getElementById('builderChairsContainer');
+        chairsContainer.innerHTML = builderDraft.chairs.map(function (ch, idx) {
+          return (
+            '<span class="chair-tag">' +
+              '<span>' + escapeHtml(ch) + '</span>' +
+              '<button type="button" class="chair-tag-remove" data-remove-chair="' + idx + '" aria-label="Remove chair">&times;</button>' +
+            '</span>'
+          );
+        }).join('');
+
+        // Live Roster column
+        const count = builderDraft.roster.length;
+        document.getElementById('builderRosterCounter').textContent = count + (count === 1 ? ' delegation' : ' delegations');
+        document.getElementById('builderClearRosterBtn').disabled = count === 0;
+        document.getElementById('builderLaunchBtn').disabled = count === 0;
+
+        const emptyEl = document.getElementById('builderRosterEmpty');
+        const listEl = document.getElementById('builderRosterList');
+        emptyEl.classList.toggle('hidden', count > 0);
+        listEl.classList.toggle('hidden', count === 0);
+
+        if (count > 0) {
+          listEl.innerHTML = builderDraft.roster.map(function (country, idx) {
+            return (
+              '<div class="queue-item">' +
+                '<span class="queue-index">' + (idx + 1) + '.</span>' +
+                '<div class="queue-main">' +
+                  '<div class="queue-title" style="font-weight:500;">' + renderDelegationHtml(country) + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-sm" data-builder-remove="' + idx + '">Remove</button>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function addDelegationsToBuilder(names) {
+        const existingLower = new Set(builderDraft.roster.map(function (c) { return c.toLowerCase(); }));
+        let addedCount = 0;
+        names.forEach(function (raw) {
+          const clean = String(raw || '').trim();
+          if (!clean) return;
+          const key = clean.toLowerCase();
+          if (!existingLower.has(key)) {
+            existingLower.add(key);
+            builderDraft.roster.push(clean);
+            addedCount++;
+          }
+        });
+        renderLaunchBuilder();
+        return addedCount;
+      }
+
+      /* ==================== HEADER & MODULE RENDERING ==================== */
+      function renderHeader() {
+        const isLaunch = mode === 'launch';
+        const isDel = mode === 'delegate';
+        const isChair = mode === 'chair';
+
+        const s = isDel ? delegateSession.syncedState : state;
+        const q = computeQuorum(s);
+
+        // Title & Eyebrow
+        const chairsSep = document.getElementById('headerChairsSep');
+        const chairsEl = document.getElementById('headerChairsList');
+
+        if (isLaunch) {
+          document.getElementById('roleModeLabel').textContent = 'SESSION BUILDER';
+          document.getElementById('headerCommitteeName').textContent = builderDraft.committeeName.trim() || 'Create or Join Session';
+          document.getElementById('headerTopicName').textContent = builderDraft.topic.trim() || 'Configure committee parameters, presiding chairs, and member state roster.';
+          chairsSep.classList.add('hidden');
+          chairsEl.classList.add('hidden');
+        } else {
+          document.getElementById('roleModeLabel').textContent = isDel ? 'DELEGATE TERMINAL' : 'CHAIR CONSOLE';
+          document.getElementById('headerCommitteeName').textContent = (s && s.committeeName) ? s.committeeName : 'Connecting...';
+          document.getElementById('headerTopicName').textContent = (s && s.topic) ? s.topic : 'Awaiting session details';
+
+          const chairs = (s && Array.isArray(s.chairs) && s.chairs.length > 0) ? s.chairs : [];
+          if (chairs.length > 0) {
+            chairsEl.textContent = 'CHAIRS: ' + chairs.join(', ');
+            chairsSep.classList.remove('hidden');
+            chairsEl.classList.remove('hidden');
+          } else {
+            chairsSep.classList.add('hidden');
+            chairsEl.classList.add('hidden');
+          }
+        }
+
+        // Metadata Cells
+        document.getElementById('headerMetaGrid').classList.toggle('hidden', isLaunch);
+        if (!isLaunch) {
+          document.getElementById('headerRoomCode').textContent = isDel ? delegateSession.roomCode : (state ? state.roomCode : '------');
+          document.getElementById('headerPresent').textContent = String(q.present);
+          document.getElementById('headerSimpleMaj').textContent = String(q.simpleMaj);
+          document.getElementById('headerTwoThirdsMaj').textContent = String(q.twoThirdsMaj);
+        }
+
+        // Utility Bar Controls
+        document.getElementById('chairTabBar').classList.toggle('hidden', !isChair);
+        document.getElementById('launchHeaderLabel').classList.toggle('hidden', !isLaunch);
+        document.getElementById('delegateHeaderLabel').classList.toggle('hidden', !isDel);
+
+        if (isDel) {
+          document.getElementById('delegateCountryBanner').innerHTML = renderDelegationHtml(delegateSession.delegation || 'UNASSIGNED');
+        }
+
+        document.getElementById('peerCountTag').classList.toggle('hidden', !isChair);
+        document.getElementById('newSessionBtn').classList.toggle('hidden', !isChair);
+        document.getElementById('resumeSessionBtn').classList.toggle('hidden', !(isLaunch && state !== null));
+        document.getElementById('openJoinModalBtn').classList.toggle('hidden', !isChair);
+        document.getElementById('leaveDelegateBtn').classList.toggle('hidden', !isDel);
+        document.getElementById('gavelQuickBtn').classList.toggle('hidden', !isChair);
+
+        // Main Views
+        document.getElementById('launchView').classList.toggle('hidden', !isLaunch);
+        document.getElementById('chairView').classList.toggle('hidden', !isChair);
+        document.getElementById('delegateView').classList.toggle('hidden', !isDel);
+      }
+
+      function renderRollCall() {
+        if (!state) return;
+        const q = computeQuorum(state);
+        document.getElementById('rcTotalRoster').textContent = String(q.total);
+        document.getElementById('rcTotalPresent').textContent = String(q.present);
+        document.getElementById('rcPVCount').textContent = String(q.pv);
+        document.getElementById('rcAbsentCount').textContent = String(q.absent);
+        document.getElementById('rcSimpleMaj').textContent = String(q.simpleMaj);
+        document.getElementById('rcTwoThirdsMaj').textContent = String(q.twoThirdsMaj);
+
+        const filterText = (document.getElementById('rollCallSearch').value || '').trim().toLowerCase();
+        const filtered = state.roster.filter(function (c) {
+          return !filterText || c.toLowerCase().indexOf(filterText) !== -1;
+        });
+
+        document.getElementById('rcFilterInfo').textContent =
+          filterText ? ('Showing ' + filtered.length + ' of ' + state.roster.length + ' delegations') : ('Showing all ' + state.roster.length + ' delegations');
+
+        const tbody = document.getElementById('rollCallTableBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--ink-muted); padding:20px;">No delegations match the filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (country, idx) {
+          const st = state.rollCall[country] || 'absent';
+          const statusLabel = st === 'present_voting' ? 'Present & Voting' : (st === 'present' ? 'Present' : 'Absent');
+          const tagCls = st === 'present_voting' ? 'for' : (st === 'present' ? 'blue' : '');
+          const enc = escapeHtml(country);
+          return (
+            '<tr>' +
+              '<td class="mono" style="color:var(--ink-muted);">' + (idx + 1) + '</td>' +
+              '<td style="font-weight:500;">' + renderDelegationHtml(country) + '</td>' +
+              '<td><span class="inline-tag ' + tagCls + '">' + statusLabel + '</span></td>' +
+              '<td style="text-align:right;">' +
+                '<div class="segmented" data-country="' + enc + '">' +
+                  '<button type="button" class="seg-btn' + (st === 'present' ? ' active-present' : '') + '" data-rc-val="present">Present</button>' +
+                  '<button type="button" class="seg-btn' + (st === 'present_voting' ? ' active-pv' : '') + '" data-rc-val="present_voting">Present &amp; Voting</button>' +
+                  '<button type="button" class="seg-btn' + (st === 'absent' ? ' active-absent' : '') + '" data-rc-val="absent">Absent</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function renderGslTimerOnly() {
+        if (!state) return;
+        const display = document.getElementById('gslTimerDisplay');
+        display.textContent = formatTime(state.gsl.remaining);
+        display.classList.toggle('expired', state.gsl.remaining === 0);
+        document.getElementById('gslStartPauseBtn').textContent = state.gsl.running ? 'Pause Timer' : 'Start Timer';
+      }
+
+      function renderGsl() {
+        if (!state) return;
+        document.getElementById('gslDefaultSeconds').value = String(state.gsl.defaultSeconds);
+        const curSpeakerEl = document.getElementById('gslCurrentSpeaker');
+        if (state.gsl.currentSpeaker) {
+          curSpeakerEl.innerHTML = renderDelegationHtml(state.gsl.currentSpeaker, true);
+        } else {
+          curSpeakerEl.textContent = 'No speaker on the floor';
+        }
+        document.getElementById('yieldStatusNote').textContent = state.gsl.yieldState || '';
+        renderGslTimerOnly();
+
+        const presentList = getPresentDelegations(state);
+        const addSelect = document.getElementById('gslAddSelect');
+        const yieldSelect = document.getElementById('yieldDelegateSelect');
+
+        const optionsHtml = presentList.length
+          ? presentList.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join('')
+          : '<option value="">No present delegations</option>';
+        addSelect.innerHTML = optionsHtml;
+        yieldSelect.innerHTML = '<option value="">Select delegate...</option>' + optionsHtml;
+
+        document.getElementById('gslQueueCountTag').textContent = state.gsl.queue.length + ' IN QUEUE';
+
+        const container = document.getElementById('gslQueueContainer');
+        if (state.gsl.queue.length === 0) {
+          container.innerHTML = '<div class="empty-state">General Speakers List is empty. Add a present delegation above or wait for delegates to raise their placards.</div>';
+          return;
+        }
+
+        container.innerHTML = '<div class="queue-list">' + state.gsl.queue.map(function (item, idx) {
+          const isCurrent = idx === 0 && state.gsl.currentSpeaker === item.country;
+          const badge = item.source === 'delegate' ? '<span class="inline-tag blue">DELEGATE</span>' : '';
+          return (
+            '<div class="queue-item' + (isCurrent ? ' current' : '') + '">' +
+              '<span class="queue-index">' + (idx + 1) + '.</span>' +
+              '<div class="queue-main">' +
+                '<div class="queue-title">' + renderDelegationHtml(item.country) + badge + '</div>' +
+              '</div>' +
+              '<div class="queue-actions">' +
+                '<button type="button" class="btn btn-sm" data-gsl-act="up" data-idx="' + idx + '"' + (idx === 0 ? ' disabled' : '') + '>Up</button>' +
+                '<button type="button" class="btn btn-sm" data-gsl-act="down" data-idx="' + idx + '"' + (idx === state.gsl.queue.length - 1 ? ' disabled' : '') + '>Down</button>' +
+                '<button type="button" class="btn btn-sm" data-gsl-act="remove" data-idx="' + idx + '">Remove</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      }
+
+      function renderCaucusTimersOnly() {
+        if (!state || !state.activeCaucus) return;
+        const ac = state.activeCaucus;
+        const totEl = document.getElementById('caucusTotalDisplay');
+        totEl.textContent = formatTime(ac.totalRemaining);
+        totEl.classList.toggle('expired', ac.totalRemaining === 0);
+        document.getElementById('caucusTotalStartBtn').textContent = ac.totalRunning ? 'Pause' : 'Start';
+
+        if (ac.type === 'mod') {
+          const spEl = document.getElementById('caucusSpeakerDisplay');
+          spEl.textContent = formatTime(ac.speakerRemaining);
+          spEl.classList.toggle('expired', ac.speakerRemaining === 0);
+          document.getElementById('caucusSpeakerStartBtn').textContent = ac.speakerRunning ? 'Pause' : 'Start';
+        }
+      }
+
+      function renderMotionsAndCaucus() {
+        if (!state) return;
+        const presentList = getPresentDelegations(state);
+        const proposerSel = document.getElementById('motionProposerInput');
+        const prevProposer = proposerSel.value;
+        proposerSel.innerHTML = presentList.length
+          ? presentList.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join('')
+          : '<option value="Chair">Chair</option>';
+        if (prevProposer && presentList.indexOf(prevProposer) !== -1) {
+          proposerSel.value = prevProposer;
+        }
+
+        const ac = state.activeCaucus;
+        document.getElementById('noCaucusState').classList.toggle('hidden', !!ac);
+        document.getElementById('activeCaucusPanel').classList.toggle('hidden', !ac);
+        document.getElementById('endCaucusBtn').classList.toggle('hidden', !ac);
+
+        if (ac) {
+          document.getElementById('caucusTypeBadge').textContent = MOTION_LABELS[ac.type] || 'CAUCUS';
+          document.getElementById('caucusTopicDisplay').textContent = ac.topic || 'General Discussion';
+          document.getElementById('caucusProposerDisplay').innerHTML = '<span>Proposed by:</span> ' + renderDelegationHtml(ac.proposer);
+
+          const isMod = ac.type === 'mod';
+          document.getElementById('caucusSpeakerBox').classList.toggle('hidden', !isMod);
+          document.getElementById('caucusSpeakersSection').classList.toggle('hidden', !isMod);
+          renderCaucusTimersOnly();
+
+          if (isMod) {
+            const cSel = document.getElementById('caucusAddSpeakerSelect');
+            cSel.innerHTML = presentList.map(function (c) {
+              return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+            }).join('');
+
+            const qEl = document.getElementById('caucusSpeakersQueue');
+            if (!ac.speakers || ac.speakers.length === 0) {
+              qEl.innerHTML = '<div class="empty-state" style="padding:12px;">Add delegations to the moderated caucus speakers list.</div>';
+            } else {
+              qEl.innerHTML = '<div class="queue-list">' + ac.speakers.map(function (sp, idx) {
+                return (
+                  '<div class="queue-item' + (idx === 0 ? ' current' : '') + '">' +
+                    '<span class="queue-index">' + (idx + 1) + '.</span>' +
+                    '<div class="queue-main"><div class="queue-title">' + renderDelegationHtml(sp) + '</div></div>' +
+                    '<button type="button" class="btn btn-sm" data-caucus-remove="' + idx + '">Remove</button>' +
+                  '</div>'
+                );
+              }).join('') + '</div>';
+            }
+          }
+        }
+
+        sortMotionsInPlace(state.motions);
+        const mContainer = document.getElementById('motionsQueueContainer');
+        if (state.motions.length === 0) {
+          mContainer.innerHTML = '<div class="empty-state">No pending motions. Add one above or wait for delegate proposals.</div>';
+          return;
+        }
+
+        mContainer.innerHTML = '<div class="queue-list">' + state.motions.map(function (m, idx) {
+          const timing = m.type === 'closure'
+            ? 'Immediate Procedural Vote'
+            : (m.type === 'mod'
+              ? (m.totalMinutes + ' min total / ' + m.speakerSeconds + 's speaker')
+              : (m.totalMinutes + ' min total'));
+          const delTag = m.source === 'delegate' ? '<span class="inline-tag blue">DELEGATE</span>' : '';
+          return (
+            '<div class="queue-item">' +
+              '<span class="queue-index">' + (idx + 1) + '.</span>' +
+              '<div class="queue-main">' +
+                '<div class="queue-title"><span>' + escapeHtml(MOTION_LABELS[m.type]) + '</span>' + delTag + '</div>' +
+                '<div class="queue-sub"><span>' + escapeHtml(m.topic) + ' &mdash;</span> ' + renderDelegationHtml(m.proposer) + ' <span class="mono">(' + timing + ')</span></div>' +
+              '</div>' +
+              '<div class="queue-actions">' +
+                '<button type="button" class="btn btn-sm btn-for" data-motion-act="pass" data-id="' + escapeHtml(m.id) + '">Pass</button>' +
+                '<button type="button" class="btn btn-sm" data-motion-act="vote" data-id="' + escapeHtml(m.id) + '">Vote</button>' +
+                '<button type="button" class="btn btn-sm btn-against" data-motion-act="fail" data-id="' + escapeHtml(m.id) + '">Fail</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      }
+
+      function computeVoteTally(targetState) {
+        const s = targetState || state;
+        const present = getPresentDelegations(s);
+        let forCount = 0;
+        let againstCount = 0;
+        let abstainCount = 0;
+        let remaining = 0;
+
+        present.forEach(function (c) {
+          const v = s.voting.votes[c];
+          if (v === 'for') forCount++;
+          else if (v === 'against') againstCount++;
+          else if (v === 'abstain') abstainCount++;
+          else remaining++;
+        });
+
+        const q = computeQuorum(s);
+        const required = s.voting.threshold === 'twothirds' ? q.twoThirdsMaj : q.simpleMaj;
+
+        let verdict = 'pending';
+        if (q.present > 0 && remaining === 0) {
+          verdict = forCount >= required ? 'passed' : 'failed';
+        } else if (q.present > 0 && forCount >= required) {
+          verdict = 'passed';
+        } else if (q.present > 0 && (forCount + remaining) < required) {
+          verdict = 'failed';
+        }
+
+        return {
+          present: present,
+          forCount: forCount,
+          againstCount: againstCount,
+          abstainCount: abstainCount,
+          remaining: remaining,
+          required: required,
+          verdict: verdict
+        };
+      }
+
+      function renderVoting() {
+        if (!state) return;
+        const v = state.voting;
+        document.getElementById('voteTitleInput').value = v.title;
+        document.getElementById('voteCategorySelect').value = v.category;
+        document.getElementById('voteThresholdSelect').value = v.threshold;
+
+        const toggleBtn = document.getElementById('toggleLiveVoteBtn');
+        toggleBtn.textContent = v.isOpen ? 'Close Live Voting' : 'Open Live Voting';
+        toggleBtn.className = v.isOpen ? 'btn btn-against btn-sm' : 'btn btn-primary btn-sm';
+
+        const tally = computeVoteTally(state);
+        document.getElementById('voteForCount').textContent = String(tally.forCount);
+        document.getElementById('voteAgainstCount').textContent = String(tally.againstCount);
+        document.getElementById('voteAbstainCount').textContent = String(tally.abstainCount);
+        document.getElementById('voteRemainingCount').textContent = String(tally.remaining);
+        document.getElementById('voteRequiredCount').textContent = String(tally.required);
+
+        const banner = document.getElementById('voteVerdictBanner');
+        const vText = document.getElementById('voteVerdictText');
+        const vDetail = document.getElementById('voteVerdictDetail');
+        banner.className = 'verdict-banner ' + tally.verdict;
+        if (tally.verdict === 'passed') {
+          vText.textContent = 'PASSED - ' + (v.title || 'MOTION');
+        } else if (tally.verdict === 'failed') {
+          vText.textContent = 'FAILED - ' + (v.title || 'MOTION');
+        } else {
+          vText.textContent = v.isOpen ? 'LIVE VOTING OPEN - ' + (v.title || 'MOTION') : 'VOTING READY - ' + (v.title || 'MOTION');
+        }
+        vDetail.textContent = tally.forCount + ' For / ' + tally.againstCount + ' Against / ' + tally.abstainCount + ' Abstain (Required: ' + tally.required + ')';
+
+        const tbody = document.getElementById('votingTableBody');
+        if (tally.present.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--ink-muted); padding:20px;">No delegations marked Present in Roll Call.</td></tr>';
+          return;
+        }
+
+        const firstUnvoted = tally.present.find(function (c) { return !v.votes[c]; }) || null;
+        tbody.innerHTML = tally.present.map(function (country, idx) {
+          const rcSt = state.rollCall[country];
+          const isPV = rcSt === 'present_voting';
+          const abstainLocked = isPV || v.category === 'procedural';
+          const curVote = v.votes[country] || '';
+          const src = v.voteSources[country] === 'delegate' ? ' <span class="inline-tag blue">LIVE</span>' : '';
+          const isNext = country === firstUnvoted;
+          const enc = escapeHtml(country);
+
+          let voteDisplay = '<span style="color:var(--ink-muted);">Pending</span>';
+          if (curVote === 'for') voteDisplay = '<span class="inline-tag for">FOR</span>' + src;
+          else if (curVote === 'against') voteDisplay = '<span class="inline-tag against">AGAINST</span>' + src;
+          else if (curVote === 'abstain') voteDisplay = '<span class="inline-tag">ABSTAIN</span>' + src;
+
+          return (
+            '<tr class="' + (isNext ? 'active-row' : '') + '">' +
+              '<td class="mono" style="color:var(--ink-muted);">' + (idx + 1) + '</td>' +
+              '<td style="font-weight:500;">' + renderDelegationHtml(country) + '</td>' +
+              '<td>' + (isPV ? '<span class="inline-tag for">Present &amp; Voting</span>' : '<span class="inline-tag blue">Present</span>') + '</td>' +
+              '<td>' + voteDisplay + '</td>' +
+              '<td style="text-align:right;">' +
+                '<div class="segmented" data-vote-country="' + enc + '">' +
+                  '<button type="button" class="seg-btn' + (curVote === 'for' ? ' active-for' : '') + '" data-vote-val="for">For</button>' +
+                  '<button type="button" class="seg-btn' + (curVote === 'against' ? ' active-against' : '') + '" data-vote-val="against">Against</button>' +
+                  '<button type="button" class="seg-btn' + (curVote === 'abstain' ? ' active-abstain' : '') + '" data-vote-val="abstain"' + (abstainLocked ? ' disabled title="Locked for Present & Voting / Procedural"' : '') + '>Abstain</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function renderSetup() {
+        if (!state) return;
+        document.getElementById('setupCommitteeInput').value = state.committeeName;
+        document.getElementById('setupTopicInput').value = state.topic;
+        document.getElementById('setupChairsInput').value = (state.chairs || []).join(', ');
+        document.getElementById('setupRosterTextarea').value = state.roster.join('\n');
+        document.getElementById('setupRoomCodeDisplay').textContent = state.roomCode;
+        document.getElementById('setupPeerIdLine').textContent = 'Peer ID: mun-session-' + state.roomCode;
+        updateConnectedDelegatesUI();
+      }
+
+      /* ==================== DELEGATE VIEW RENDERING ==================== */
+      function computeLiveSeconds(remaining, running, endAt) {
+        if (!running || !endAt) return Math.max(0, Number(remaining) || 0);
+        return Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      }
+
+      function renderDelegateTimerOnly() {
+        const s = delegateSession.syncedState;
+        if (!s) return;
+        const digits = document.getElementById('delTimerDigits');
+        const secEl = document.getElementById('delSecondaryTimer');
+
+        if (s.activeCaucus) {
+          const ac = s.activeCaucus;
+          const totSec = computeLiveSeconds(ac.totalRemaining, ac.totalRunning, ac.totalEndAt);
+          if (ac.type === 'mod') {
+            const spSec = computeLiveSeconds(ac.speakerRemaining, ac.speakerRunning, ac.speakerEndAt);
+            digits.textContent = formatTime(spSec);
+            digits.classList.toggle('expired', spSec === 0);
+            secEl.textContent = 'TOTAL CAUCUS REMAINING: ' + formatTime(totSec);
+          } else {
+            digits.textContent = formatTime(totSec);
+            digits.classList.toggle('expired', totSec === 0);
+            secEl.textContent = 'UNMODERATED CAUCUS IN PROGRESS';
+          }
+        } else {
+          const rem = computeLiveSeconds(s.gsl.remaining, s.gsl.running, s.gsl.endAt);
+          digits.textContent = formatTime(rem);
+          digits.classList.toggle('expired', rem === 0);
+          secEl.textContent = s.gsl.yieldState ? s.gsl.yieldState : '';
+        }
+      }
+
+      function matchDelegationToRoster(rawName, roster) {
+        if (!rawName || !Array.isArray(roster) || roster.length === 0) return null;
+        const trimmed = String(rawName).trim();
+        if (!trimmed) return null;
+        if (roster.indexOf(trimmed) !== -1) return trimmed;
+        const lower = trimmed.toLowerCase();
+        const ciMatch = roster.find(function (c) { return c.toLowerCase() === lower; });
+        if (ciMatch) return ciMatch;
+        const iso = getCountryIso(trimmed);
+        if (iso) {
+          const isoMatch = roster.find(function (c) { return getCountryIso(c) === iso; });
+          if (isoMatch) return isoMatch;
+        }
+        return null;
+      }
+
+      function renderDelegateView() {
+        if (mode !== 'delegate') return;
+        const s = delegateSession.syncedState;
+        const voteCard = document.getElementById('delVotingCard');
+        const selectorBanner = document.getElementById('delSelectorBanner');
+        const placardBtn = document.getElementById('delRaisePlacardBtn');
+        const motionBtn = document.getElementById('delProposeMotionBtn');
+        const voteActionBtn = document.getElementById('delCastVoteBtn');
+
+        if (!s) {
+          selectorBanner.classList.add('hidden');
+          placardBtn.disabled = true;
+          motionBtn.disabled = true;
+          voteActionBtn.disabled = true;
+          document.getElementById('delSpeakerName').textContent = 'Connecting to room ' + delegateSession.roomCode + '...';
+          document.getElementById('delTimerDigits').textContent = '--:--';
+          document.getElementById('delGslList').innerHTML = '<div class="empty-state">Waiting for initial state broadcast from the Chair.</div>';
+          voteCard.classList.add('hidden');
+          return;
+        }
+
+        // Auto-match case-insensitively or by ISO alias (e.g. 'usa' -> 'United States', 'france' -> 'France')
+        if (delegateSession.delegation && s.roster.indexOf(delegateSession.delegation) === -1) {
+          const matched = matchDelegationToRoster(delegateSession.delegation, s.roster);
+          if (matched) {
+            delegateSession.delegation = matched;
+            ssSet(SS_DELEGATE_KEY, JSON.stringify({ roomCode: delegateSession.roomCode, delegation: matched }));
+            document.getElementById('delegateCountryBanner').innerHTML = renderDelegationHtml(matched);
+            if (clientConn && clientConn.open) {
+              try {
+                clientConn.send({ type: 'IDENTIFY', delegation: matched });
+              } catch (e) {}
+            }
+          }
+        }
+
+        const hasValidDelegation = Boolean(delegateSession.delegation && s.roster.indexOf(delegateSession.delegation) !== -1);
+        placardBtn.disabled = !hasValidDelegation;
+        motionBtn.disabled = !hasValidDelegation;
+        voteActionBtn.disabled = !hasValidDelegation;
+
+        if (!hasValidDelegation) {
+          selectorBanner.classList.remove('hidden');
+          const sel = document.getElementById('delRosterSelect');
+          const prevVal = sel.value;
+          const rosterKey = s.roster.join('|');
+          if (sel.getAttribute('data-roster-key') !== rosterKey) {
+            sel.innerHTML = '<option value="">Select your delegation...</option>' + s.roster.map(function (c) {
+              return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+            }).join('');
+            sel.setAttribute('data-roster-key', rosterKey);
+            if (prevVal && s.roster.indexOf(prevVal) !== -1) {
+              sel.value = prevVal;
+            }
+          }
+          const hintEl = document.getElementById('delSelectorHint');
+          if (delegateSession.delegation) {
+            hintEl.textContent = '"' + delegateSession.delegation + '" is not in this committee roster. Select your assigned delegation below to unlock actions.';
+          } else {
+            hintEl.textContent = 'Choose your assigned delegation to unlock Raise Placard, Propose Motion, and Cast Vote.';
+          }
+        } else {
+          selectorBanner.classList.add('hidden');
+        }
+
+        const spEl = document.getElementById('delSpeakerName');
+        if (s.activeCaucus) {
+          const ac = s.activeCaucus;
+          document.getElementById('delFloorModeTag').textContent = ac.type === 'mod' ? 'MOD CAUCUS' : 'UNMOD CAUCUS';
+          document.getElementById('delStageHeader').textContent = MOTION_LABELS[ac.type] || 'Active Caucus';
+          document.getElementById('delStageSub').textContent = ac.topic || 'Caucus in session';
+          document.getElementById('delTimerLabel').textContent = ac.type === 'mod' ? 'CAUCUS SPEAKER' : 'UNMODERATED CAUCUS';
+          if (ac.type === 'mod') {
+            if (ac.speakers && ac.speakers[0]) {
+              spEl.innerHTML = renderDelegationHtml(ac.speakers[0], true);
+            } else {
+              spEl.textContent = 'Awaiting speaker';
+            }
+          } else {
+            spEl.textContent = ac.topic || 'Informal consultation';
+          }
+        } else {
+          document.getElementById('delFloorModeTag').textContent = 'GSL';
+          document.getElementById('delStageHeader').textContent = 'General Speakers List';
+          document.getElementById('delStageSub').textContent = 'Synchronized directly from the Chair console.';
+          document.getElementById('delTimerLabel').textContent = 'CURRENT SPEAKER';
+          if (s.gsl.currentSpeaker) {
+            spEl.innerHTML = renderDelegationHtml(s.gsl.currentSpeaker, true);
+          } else {
+            spEl.textContent = 'No speaker on the floor';
+          }
+        }
+        renderDelegateTimerOnly();
+
+        const q = s.gsl.queue || [];
+        document.getElementById('delGslCount').textContent = q.length + ' SPEAKERS';
+        const gslListEl = document.getElementById('delGslList');
+        if (q.length === 0) {
+          gslListEl.innerHTML = '<div class="empty-state">Speakers list is currently empty.</div>';
+        } else {
+          gslListEl.innerHTML = '<div class="queue-list">' + q.map(function (item, idx) {
+            const isMe = item.country === delegateSession.delegation;
+            return (
+              '<div class="queue-item' + (idx === 0 ? ' current' : '') + '">' +
+                '<span class="queue-index">' + (idx + 1) + '.</span>' +
+                '<div class="queue-main"><div class="queue-title">' + renderDelegationHtml(item.country) + (isMe ? '<span class="inline-tag blue">YOU</span>' : '') + '</div></div>' +
+              '</div>'
+            );
+          }).join('') + '</div>';
+        }
+
+        const v = s.voting;
+        document.getElementById('delVoteBtnSub').textContent = v.isOpen
+          ? ('Live vote open: ' + v.title)
+          : 'Waiting for Chair to open floor voting';
+
+        const showCard = hasValidDelegation && (v.isOpen || delegateSession.showVotePanel);
+        voteCard.classList.toggle('hidden', !showCard);
+
+        if (showCard) {
+          document.getElementById('delVoteTitle').textContent = v.title || 'Vote on the Floor';
+          const rcSt = s.rollCall[delegateSession.delegation] || 'absent';
+          const isPV = rcSt === 'present_voting';
+          const abstainLocked = isPV || v.category === 'procedural';
+          document.getElementById('delVoteRulesNote').textContent =
+            (v.category === 'substantive' ? 'Substantive Vote' : 'Procedural Vote') +
+            ' | ' + (v.threshold === 'twothirds' ? '2/3 Majority Required' : 'Simple Majority Required') +
+            (isPV ? ' | Your status: Present & Voting (Abstain locked)' : '');
+
+          document.getElementById('delVoteStatusBadge').textContent = v.isOpen ? 'VOTING OPEN' : 'VOTING CLOSED';
+          document.getElementById('delVoteForBtn').disabled = !v.isOpen || rcSt === 'absent';
+          document.getElementById('delVoteAgainstBtn').disabled = !v.isOpen || rcSt === 'absent';
+          document.getElementById('delVoteAbstainBtn').disabled = !v.isOpen || rcSt === 'absent' || abstainLocked;
+
+          const myVote = v.votes[delegateSession.delegation];
+          if (rcSt === 'absent') {
+            document.getElementById('delMyVoteFeedback').textContent = 'Your delegation is marked Absent in Roll Call and cannot vote.';
+          } else if (myVote) {
+            document.getElementById('delMyVoteFeedback').textContent = 'Recorded vote for ' + delegateSession.delegation + ': ' + myVote.toUpperCase();
+          } else {
+            document.getElementById('delMyVoteFeedback').textContent = v.isOpen
+              ? 'Select For, Against, or Abstain to transmit your vote to the Chair.'
+              : 'Voting is currently closed by the Chair.';
+          }
+        }
+      }
+
+      function renderAll() {
+        renderHeader();
+        if (mode === 'launch') {
+          renderLaunchBuilder();
+        } else if (mode === 'chair' && state) {
+          renderRollCall();
+          renderGsl();
+          renderMotionsAndCaucus();
+          renderVoting();
+          renderSetup();
+        } else if (mode === 'delegate') {
+          renderDelegateView();
+        }
+      }
+
+      /* ==================== TAB SWITCHING ==================== */
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('hidden', panel.id !== 'tab-' + tabName);
+        });
+      }
+
+      /* ==================== IN-PAGE CONFIRM MODAL ==================== */
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmCallback = null;
+        document.getElementById('confirmModal').classList.remove('open');
+      }
+
+      /* ==================== THEME MANAGEMENT ==================== */
+      function applyTheme(theme) {
+        const clean = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', clean);
+        document.getElementById('themeToggleBtn').textContent = clean === 'dark' ? 'Light Mode' : 'Dark Mode';
+        lsSet(LS_THEME_KEY, clean);
+      }
+
+      /* ==================== LAUNCH BUILDER EVENT LISTENERS ==================== */
+      document.getElementById('builderCommitteeInput').addEventListener('input', function (e) {
+        builderDraft.committeeName = e.target.value;
+        renderHeader();
+        renderLaunchBuilder();
+      });
+
+      document.getElementById('builderTopicInput').addEventListener('input', function (e) {
+        builderDraft.topic = e.target.value;
+        renderHeader();
+        renderLaunchBuilder();
+      });
+
+      document.getElementById('builderGslSeconds').addEventListener('input', function (e) {
+        builderDraft.defaultSeconds = Math.max(15, Math.min(900, Number(e.target.value) || 90));
+      });
+
+      function addChairFromInput() {
+        const inp = document.getElementById('builderChairInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        if (builderDraft.chairs.indexOf(val) === -1) {
+          builderDraft.chairs.push(val);
+        }
+        inp.value = '';
+        renderLaunchBuilder();
+      }
+
+      document.getElementById('builderAddChairBtn').addEventListener('click', addChairFromInput);
+      document.getElementById('builderChairInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addChairFromInput();
+        }
+      });
+
+      document.getElementById('builderChairsContainer').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-remove-chair]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-remove-chair'));
+        if (!isNaN(idx)) {
+          builderDraft.chairs.splice(idx, 1);
+          renderLaunchBuilder();
+        }
+      });
+
+      function addSingleDelegationFromInput() {
+        const inp = document.getElementById('builderSingleDelegation');
+        const val = inp.value.trim();
+        if (!val) return;
+        const added = addDelegationsToBuilder([val]);
+        if (added === 0) showToast(val + ' is already in the roster.');
+        inp.value = '';
+      }
+
+      document.getElementById('builderAddSingleBtn').addEventListener('click', addSingleDelegationFromInput);
+      document.getElementById('builderSingleDelegation').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSingleDelegationFromInput();
+        }
+      });
+
+      document.getElementById('builderBundlesGrid').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-bundle-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-bundle-id');
+        const bundle = QUICK_BUNDLES.find(function (b) { return b.id === id; });
+        if (!bundle) return;
+        const added = addDelegationsToBuilder(bundle.members);
+        showToast('Added ' + added + ' new delegations from ' + bundle.label + '.');
+      });
+
+      document.getElementById('builderAddPastedBtn').addEventListener('click', function () {
+        const ta = document.getElementById('builderPasteTextarea');
+        const parts = ta.value.split(/[\r\n,]+/);
+        const added = addDelegationsToBuilder(parts);
+        ta.value = '';
+        showToast('Added ' + added + ' delegations from pasted list.');
+      });
+
+      document.getElementById('builderRosterList').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-builder-remove]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-builder-remove'));
+        if (!isNaN(idx)) {
+          builderDraft.roster.splice(idx, 1);
+          renderLaunchBuilder();
+        }
+      });
+
+      document.getElementById('builderClearRosterBtn').addEventListener('click', function () {
+        builderDraft.roster = [];
+        renderLaunchBuilder();
+      });
+
+      function resetBuilderDraft() {
+        builderDraft = {
+          committeeName: '',
+          topic: '',
+          defaultSeconds: 90,
+          chairs: [],
+          roster: []
+        };
+        document.getElementById('builderCommitteeInput').value = '';
+        document.getElementById('builderTopicInput').value = '';
+        document.getElementById('builderGslSeconds').value = '90';
+        document.getElementById('builderChairInput').value = '';
+        document.getElementById('builderSingleDelegation').value = '';
+        document.getElementById('builderPasteTextarea').value = '';
+      }
+
+      document.getElementById('builderLaunchBtn').addEventListener('click', function () {
+        if (builderDraft.roster.length === 0) return;
+        const gslSecs = Math.max(15, Math.min(900, Number(document.getElementById('builderGslSeconds').value) || 90));
+        state = createCleanSessionState({
+          committeeName: builderDraft.committeeName,
+          topic: builderDraft.topic,
+          chairs: builderDraft.chairs,
+          defaultSeconds: gslSecs,
+          roster: builderDraft.roster
+        });
+        resetBuilderDraft();
+        mode = 'chair';
+        switchTab('rollcall');
+        saveAndBroadcast();
+        renderAll();
+        initHostPeer();
+        showToast('Session launched. Room code: ' + state.roomCode);
+      });
+
+      document.getElementById('launchJoinBtn').addEventListener('click', function () {
+        const code = document.getElementById('launchJoinCode').value;
+        const del = document.getElementById('launchJoinDelegation').value;
+        enterDelegateMode(code, del);
+      });
+
+      // Top utility bar New Session / Resume Session buttons
+      document.getElementById('newSessionBtn').addEventListener('click', function () {
+        teardownHostPeer();
+        teardownClientPeer();
+        lsRemove(LS_STATE_KEY);
+        ssRemove(SS_DELEGATE_KEY);
+        state = null;
+        resetBuilderDraft();
+        mode = 'launch';
+        setSyncStatus('STANDBY', '');
+        renderAll();
+        showToast('Previous session cleared. Ready to create a new session.');
+      });
+
+      document.getElementById('resumeSessionBtn').addEventListener('click', function () {
+        if (!state) return;
+        mode = 'chair';
+        renderAll();
+        if (!hostPeer || hostPeer.destroyed) initHostPeer();
+      });
+
+      /* ==================== CHAIR CONSOLE EVENT LISTENERS ==================== */
+      document.getElementById('chairTabBar').addEventListener('click', function (e) {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        switchTab(btn.getAttribute('data-tab'));
+      });
+
+      document.getElementById('copyRoomCodeBtn').addEventListener('click', function () {
+        const code = mode === 'delegate' ? delegateSession.roomCode : (state ? state.roomCode : '');
+        if (code) copyTextToClipboard(code);
+      });
+
+      document.getElementById('gavelQuickBtn').addEventListener('click', function () {
+        playGavelStrike();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', function () {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      // Join Room Modal
+      function openJoinModal() {
+        const dl = document.getElementById('joinDelegationSuggestions');
+        const list = (state && state.roster.length) ? state.roster : PRESET_GA_193;
+        dl.innerHTML = list.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">';
+        }).join('');
+        document.getElementById('joinModal').classList.add('open');
+      }
+      function closeJoinModal() {
+        document.getElementById('joinModal').classList.remove('open');
+      }
+
+      document.getElementById('openJoinModalBtn').addEventListener('click', openJoinModal);
+      document.getElementById('closeJoinModalBtn').addEventListener('click', closeJoinModal);
+      document.getElementById('cancelJoinBtn').addEventListener('click', closeJoinModal);
+      document.getElementById('confirmJoinBtn').addEventListener('click', function () {
+        const code = document.getElementById('joinCodeInput').value;
+        const del = document.getElementById('joinDelegationInput').value;
+        closeJoinModal();
+        enterDelegateMode(code, del);
+      });
+      document.getElementById('leaveDelegateBtn').addEventListener('click', leaveDelegateMode);
+
+      // Confirm Modal buttons
+      document.getElementById('confirmModalCancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmModalOk').addEventListener('click', function () {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      // Roll Call Events
+      document.getElementById('rollCallSearch').addEventListener('input', renderRollCall);
+
+      document.getElementById('rollCallTableBody').addEventListener('click', function (e) {
+        if (!state) return;
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        const wrap = btn.closest('.segmented');
+        if (!wrap) return;
+        const country = wrap.getAttribute('data-country');
+        const val = btn.getAttribute('data-rc-val');
+        if (!country || !val) return;
+        state.rollCall[country] = val;
+        if (val === 'absent') {
+          delete state.voting.votes[country];
+          delete state.voting.voteSources[country];
+        } else if (val === 'present_voting' && state.voting.votes[country] === 'abstain') {
+          delete state.voting.votes[country];
+          delete state.voting.voteSources[country];
+        }
+        saveAndBroadcast();
+        renderAll();
+      });
+
+      function bulkRollCall(val) {
+        if (!state) return;
+        state.roster.forEach(function (c) {
+          state.rollCall[c] = val;
+          if (val === 'absent' || (val === 'present_voting' && state.voting.votes[c] === 'abstain')) {
+            delete state.voting.votes[c];
+            delete state.voting.voteSources[c];
+          }
+        });
+        saveAndBroadcast();
+        renderAll();
+      }
+      document.getElementById('markAllPresentBtn').addEventListener('click', function () { bulkRollCall('present'); });
+      document.getElementById('markAllPVBtn').addEventListener('click', function () { bulkRollCall('present_voting'); });
+      document.getElementById('markAllAbsentBtn').addEventListener('click', function () { bulkRollCall('absent'); });
+
+      // GSL Events
+      document.getElementById('applyGslDefaultBtn').addEventListener('click', function () {
+        if (!state) return;
+        const secs = Math.max(15, Math.min(900, Number(document.getElementById('gslDefaultSeconds').value) || 90));
+        state.gsl.defaultSeconds = secs;
+        if (!state.gsl.running) {
+          state.gsl.remaining = secs;
+        }
+        saveAndBroadcast();
+        renderGsl();
+        showToast('Default GSL time set to ' + formatTime(secs));
+      });
+
+      document.getElementById('gslStartPauseBtn').addEventListener('click', function () {
+        if (!state) return;
+        getAudioContext();
+        if (state.gsl.running) {
+          state.gsl.remaining = Math.max(0, Math.ceil((state.gsl.endAt - Date.now()) / 1000));
+          state.gsl.running = false;
+          state.gsl.endAt = null;
+        } else {
+          if (state.gsl.remaining <= 0) state.gsl.remaining = state.gsl.defaultSeconds;
+          state.gsl.running = true;
+          state.gsl.endAt = Date.now() + state.gsl.remaining * 1000;
+        }
+        saveAndBroadcast();
+        renderGslTimerOnly();
+      });
+
+      document.getElementById('gslResetBtn').addEventListener('click', function () {
+        if (!state) return;
+        state.gsl.running = false;
+        state.gsl.endAt = null;
+        state.gsl.remaining = state.gsl.defaultSeconds;
+        state.gsl.yieldState = '';
+        saveAndBroadcast();
+        renderGsl();
+      });
+
+      document.getElementById('gslAdd15Btn').addEventListener('click', function () {
+        if (!state) return;
+        state.gsl.remaining += 15;
+        if (state.gsl.running && state.gsl.endAt) {
+          state.gsl.endAt += 15000;
+        }
+        saveAndBroadcast();
+        renderGslTimerOnly();
+      });
+
+      document.getElementById('gslNextSpeakerBtn').addEventListener('click', function () {
+        if (!state) return;
+        state.gsl.running = false;
+        state.gsl.endAt = null;
+        state.gsl.yieldState = '';
+        if (state.gsl.queue.length > 0 && state.gsl.queue[0].country === state.gsl.currentSpeaker) {
+          state.gsl.queue.shift();
+        }
+        state.gsl.currentSpeaker = state.gsl.queue.length > 0 ? state.gsl.queue[0].country : '';
+        state.gsl.remaining = state.gsl.defaultSeconds;
+        saveAndBroadcast();
+        renderGsl();
+      });
+
+      document.getElementById('gslAddBtn').addEventListener('click', function () {
+        if (!state) return;
+        const country = document.getElementById('gslAddSelect').value;
+        if (!country) return;
+        state.gsl.queue.push({
+          id: 'sp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          country: country,
+          source: 'chair'
+        });
+        if (!state.gsl.currentSpeaker) {
+          state.gsl.currentSpeaker = country;
+          state.gsl.remaining = state.gsl.defaultSeconds;
+        }
+        saveAndBroadcast();
+        renderGsl();
+      });
+
+      document.getElementById('gslQueueContainer').addEventListener('click', function (e) {
+        if (!state) return;
+        const btn = e.target.closest('button[data-gsl-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-gsl-act');
+        const idx = Number(btn.getAttribute('data-idx'));
+        if (isNaN(idx) || idx < 0 || idx >= state.gsl.queue.length) return;
+
+        if (act === 'up' && idx > 0) {
+          const tmp = state.gsl.queue[idx - 1];
+          state.gsl.queue[idx - 1] = state.gsl.queue[idx];
+          state.gsl.queue[idx] = tmp;
+        } else if (act === 'down' && idx < state.gsl.queue.length - 1) {
+          const tmp = state.gsl.queue[idx + 1];
+          state.gsl.queue[idx + 1] = state.gsl.queue[idx];
+          state.gsl.queue[idx] = tmp;
+        } else if (act === 'remove') {
+          state.gsl.queue.splice(idx, 1);
+        }
+
+        if (state.gsl.queue.length > 0) {
+          state.gsl.currentSpeaker = state.gsl.queue[0].country;
+        } else {
+          state.gsl.currentSpeaker = '';
+          state.gsl.running = false;
+          state.gsl.endAt = null;
+        }
+        saveAndBroadcast();
+        renderGsl();
+      });
+
+      // Yield Buttons
+      document.getElementById('yieldChairBtn').addEventListener('click', function () {
+        if (!state || !state.gsl.currentSpeaker) return;
+        state.gsl.running = false;
+        state.gsl.endAt = null;
+        state.gsl.yieldState = state.gsl.currentSpeaker + ' yielded remaining time (' + formatTime(state.gsl.remaining) + ') to the Chair.';
+        saveAndBroadcast();
+        renderGsl();
+      });
+
+      document.getElementById('yieldQuestionsBtn').addEventListener('click', function () {
+        if (!state || !state.gsl.currentSpeaker) return;
+        state.gsl.yieldState = state.gsl.currentSpeaker + ' yielded remaining time (' + formatTime(state.gsl.remaining) + ') to Questions.';
+        saveAndBroadcast();
+        renderGsl();
+      });
+
+      document.getElementById('yieldDelegateBtn').addEventListener('click', function () {
+        if (!state) return;
+        const target = document.getElementById('yieldDelegateSelect').value;
+        if (!state.gsl.currentSpeaker || !target) {
+          showToast('Select a delegation to yield time to.');
+          return;
+        }
+        const prev = state.gsl.currentSpeaker;
+        state.gsl.currentSpeaker = target;
+        state.gsl.yieldState = prev + ' yielded remaining time (' + formatTime(state.gsl.remaining) + ') to ' + target + '.';
+        saveAndBroadcast();
+        renderGsl();
+      });
+
+      // Motions & Caucuses Events
+      function syncMotionFormVisibility(typeSelectId, timingWrapId, speakerWrapId) {
+        const val = document.getElementById(typeSelectId).value;
+        document.getElementById(timingWrapId).classList.toggle('hidden', val === 'closure');
+        document.getElementById(speakerWrapId).classList.toggle('hidden', val !== 'mod');
+      }
+
+      document.getElementById('motionTypeInput').addEventListener('change', function () {
+        syncMotionFormVisibility('motionTypeInput', 'motionTimingFields', 'motionSpeakerSecWrap');
+      });
+
+      document.getElementById('chairMotionForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!state) return;
+        const type = document.getElementById('motionTypeInput').value;
+        const proposer = document.getElementById('motionProposerInput').value || 'Chair';
+        const totalMin = Math.max(1, Math.min(60, Number(document.getElementById('motionTotalMin').value) || 10));
+        const spSec = Math.max(15, Math.min(300, Number(document.getElementById('motionSpeakerSec').value) || 60));
+        const topic = document.getElementById('motionTopicInput').value.trim() || MOTION_LABELS[type];
+
+        state.motions.push({
+          id: 'mot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          type: type,
+          proposer: proposer,
+          totalMinutes: type === 'closure' ? 0 : totalMin,
+          speakerSeconds: type === 'mod' ? spSec : 0,
+          topic: topic,
+          source: 'chair'
+        });
+        sortMotionsInPlace(state.motions);
+        document.getElementById('motionTopicInput').value = '';
+        saveAndBroadcast();
+        renderMotionsAndCaucus();
+      });
+
+      document.getElementById('clearMotionsBtn').addEventListener('click', function () {
+        if (!state) return;
+        state.motions = [];
+        saveAndBroadcast();
+        renderMotionsAndCaucus();
+      });
+
+      document.getElementById('motionsQueueContainer').addEventListener('click', function (e) {
+        if (!state) return;
+        const btn = e.target.closest('button[data-motion-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-motion-act');
+        const id = btn.getAttribute('data-id');
+        const idx = state.motions.findIndex(function (m) { return m.id === id; });
+        if (idx === -1) return;
+        const m = state.motions[idx];
+
+        if (act === 'fail') {
+          state.motions.splice(idx, 1);
+          saveAndBroadcast();
+          renderMotionsAndCaucus();
+          return;
+        }
+
+        if (act === 'vote') {
+          state.voting.title = MOTION_LABELS[m.type] + ': ' + m.topic;
+          state.voting.category = 'procedural';
+          state.voting.threshold = m.type === 'closure' ? 'twothirds' : 'simple';
+          state.voting.votes = {};
+          state.voting.voteSources = {};
+          state.voting.isOpen = true;
+          saveAndBroadcast();
+          renderAll();
+          switchTab('voting');
+          showToast('Motion sent to Live Voting Roll Call.');
+          return;
+        }
+
+        if (act === 'pass') {
+          state.motions.splice(idx, 1);
+          if (m.type === 'mod' || m.type === 'unmod') {
+            state.activeCaucus = {
+              type: m.type,
+              topic: m.topic,
+              proposer: m.proposer,
+              totalDuration: m.totalMinutes * 60,
+              totalRemaining: m.totalMinutes * 60,
+              totalRunning: false,
+              totalEndAt: null,
+              speakerDuration: m.type === 'mod' ? m.speakerSeconds : 0,
+              speakerRemaining: m.type === 'mod' ? m.speakerSeconds : 0,
+              speakerRunning: false,
+              speakerEndAt: null,
+              speakers: m.type === 'mod' && m.proposer ? [m.proposer] : []
+            };
+            showToast(MOTION_LABELS[m.type] + ' activated.');
+          } else if (m.type === 'extension' && state.activeCaucus) {
+            const addSec = m.totalMinutes * 60;
+            state.activeCaucus.totalDuration += addSec;
+            state.activeCaucus.totalRemaining += addSec;
+            if (state.activeCaucus.totalRunning && state.activeCaucus.totalEndAt) {
+              state.activeCaucus.totalEndAt += addSec * 1000;
+            }
+            showToast('Active caucus extended by ' + m.totalMinutes + ' min.');
+          } else if (m.type === 'closure') {
+            state.activeCaucus = null;
+            showToast('Debate closed. Proceed to Voting.');
+            switchTab('voting');
+          }
+          saveAndBroadcast();
+          renderAll();
+        }
+      });
+
+      // Active Caucus Dual Timer Controls
+      document.getElementById('caucusTotalStartBtn').addEventListener('click', function () {
+        if (!state || !state.activeCaucus) return;
+        const ac = state.activeCaucus;
+        getAudioContext();
+        if (ac.totalRunning) {
+          ac.totalRemaining = Math.max(0, Math.ceil((ac.totalEndAt - Date.now()) / 1000));
+          ac.totalRunning = false;
+          ac.totalEndAt = null;
+        } else {
+          if (ac.totalRemaining <= 0) ac.totalRemaining = ac.totalDuration;
+          ac.totalRunning = true;
+          ac.totalEndAt = Date.now() + ac.totalRemaining * 1000;
+        }
+        saveAndBroadcast();
+        renderCaucusTimersOnly();
+      });
+
+      document.getElementById('caucusTotalResetBtn').addEventListener('click', function () {
+        if (!state || !state.activeCaucus) return;
+        const ac = state.activeCaucus;
+        ac.totalRunning = false;
+        ac.totalEndAt = null;
+        ac.totalRemaining = ac.totalDuration;
+        saveAndBroadcast();
+        renderCaucusTimersOnly();
+      });
+
+      document.getElementById('caucusSpeakerStartBtn').addEventListener('click', function () {
+        if (!state || !state.activeCaucus || state.activeCaucus.type !== 'mod') return;
+        const ac = state.activeCaucus;
+        getAudioContext();
+        if (ac.speakerRunning) {
+          ac.speakerRemaining = Math.max(0, Math.ceil((ac.speakerEndAt - Date.now()) / 1000));
+          ac.speakerRunning = false;
+          ac.speakerEndAt = null;
+        } else {
+          if (ac.speakerRemaining <= 0) ac.speakerRemaining = ac.speakerDuration;
+          ac.speakerRunning = true;
+          ac.speakerEndAt = Date.now() + ac.speakerRemaining * 1000;
+        }
+        saveAndBroadcast();
+        renderCaucusTimersOnly();
+      });
+
+      document.getElementById('caucusSpeakerResetBtn').addEventListener('click', function () {
+        if (!state || !state.activeCaucus || state.activeCaucus.type !== 'mod') return;
+        const ac = state.activeCaucus;
+        ac.speakerRunning = false;
+        ac.speakerEndAt = null;
+        ac.speakerRemaining = ac.speakerDuration;
+        saveAndBroadcast();
+        renderCaucusTimersOnly();
+      });
+
+      document.getElementById('caucusAddSpeakerBtn').addEventListener('click', function () {
+        if (!state || !state.activeCaucus) return;
+        const country = document.getElementById('caucusAddSpeakerSelect').value;
+        if (!country) return;
+        state.activeCaucus.speakers.push(country);
+        saveAndBroadcast();
+        renderMotionsAndCaucus();
+      });
+
+      document.getElementById('caucusNextSpeakerBtn').addEventListener('click', function () {
+        if (!state || !state.activeCaucus || state.activeCaucus.type !== 'mod') return;
+        const ac = state.activeCaucus;
+        if (ac.speakers.length > 0) ac.speakers.shift();
+        ac.speakerRunning = false;
+        ac.speakerEndAt = null;
+        ac.speakerRemaining = ac.speakerDuration;
+        saveAndBroadcast();
+        renderMotionsAndCaucus();
+      });
+
+      document.getElementById('caucusSpeakersQueue').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-caucus-remove]');
+        if (!btn || !state || !state.activeCaucus) return;
+        const idx = Number(btn.getAttribute('data-caucus-remove'));
+        state.activeCaucus.speakers.splice(idx, 1);
+        saveAndBroadcast();
+        renderMotionsAndCaucus();
+      });
+
+      document.getElementById('endCaucusBtn').addEventListener('click', function () {
+        if (!state) return;
+        state.activeCaucus = null;
+        saveAndBroadcast();
+        renderMotionsAndCaucus();
+      });
+
+      // Voting Events
+      document.getElementById('voteTitleInput').addEventListener('input', function (e) {
+        if (!state) return;
+        state.voting.title = e.target.value;
+        saveAndBroadcast();
+        renderVoting();
+      });
+
+      document.getElementById('voteCategorySelect').addEventListener('change', function (e) {
+        if (!state) return;
+        state.voting.category = e.target.value;
+        if (state.voting.category === 'procedural') {
+          Object.keys(state.voting.votes).forEach(function (c) {
+            if (state.voting.votes[c] === 'abstain') {
+              delete state.voting.votes[c];
+              delete state.voting.voteSources[c];
+            }
+          });
+        }
+        saveAndBroadcast();
+        renderVoting();
+      });
+
+      document.getElementById('voteThresholdSelect').addEventListener('change', function (e) {
+        if (!state) return;
+        state.voting.threshold = e.target.value;
+        saveAndBroadcast();
+        renderVoting();
+      });
+
+      document.getElementById('toggleLiveVoteBtn').addEventListener('click', function () {
+        if (!state) return;
+        state.voting.isOpen = !state.voting.isOpen;
+        saveAndBroadcast();
+        renderVoting();
+        showToast(state.voting.isOpen ? 'Live voting opened for delegates.' : 'Live voting closed.');
+      });
+
+      document.getElementById('resetVotesBtn').addEventListener('click', function () {
+        if (!state) return;
+        state.voting.votes = {};
+        state.voting.voteSources = {};
+        saveAndBroadcast();
+        renderVoting();
+      });
+
+      document.getElementById('votingTableBody').addEventListener('click', function (e) {
+        if (!state) return;
+        const btn = e.target.closest('.seg-btn');
+        if (!btn || btn.disabled) return;
+        const wrap = btn.closest('.segmented');
+        if (!wrap) return;
+        const country = wrap.getAttribute('data-vote-country');
+        const val = btn.getAttribute('data-vote-val');
+        if (!country || !val) return;
+        state.voting.votes[country] = val;
+        state.voting.voteSources[country] = 'chair';
+        saveAndBroadcast();
+        renderVoting();
+      });
+
+      // Setup Tab Events
+      function loadPresetRoster(list, label) {
+        document.getElementById('setupRosterTextarea').value = list.join('\n');
+        showToast('Loaded ' + label + ' (' + list.length + ' states). Click Save to apply.');
+      }
+
+      document.getElementById('presetUNSCBtn').addEventListener('click', function () { loadPresetRoster(PRESET_UNSC_15, 'UNSC 15'); });
+      document.getElementById('presetUNODCBtn').addEventListener('click', function () { loadPresetRoster(PRESET_UNODC_40, 'UNODC 40'); });
+      document.getElementById('presetGA193Btn').addEventListener('click', function () { loadPresetRoster(PRESET_GA_193, 'GA 193'); });
+
+      document.getElementById('saveSetupBtn').addEventListener('click', function () {
+        if (!state) return;
+        const name = document.getElementById('setupCommitteeInput').value.trim();
+        const topic = document.getElementById('setupTopicInput').value.trim();
+        const chairsRaw = document.getElementById('setupChairsInput').value;
+        const chairsArr = chairsRaw.split(',').map(function (c) { return c.trim(); }).filter(Boolean);
+        const lines = document.getElementById('setupRosterTextarea').value
+          .split(/\r?\n/)
+          .map(function (l) { return l.trim(); })
+          .filter(function (l) { return l.length > 0; });
+
+        const seen = new Set();
+        const uniqueRoster = [];
+        lines.forEach(function (c) {
+          if (!seen.has(c)) {
+            seen.add(c);
+            uniqueRoster.push(c);
+          }
+        });
+
+        if (uniqueRoster.length === 0) {
+          showToast('Roster must contain at least one delegation.');
+          return;
+        }
+
+        state.committeeName = name || 'Untitled Committee';
+        state.topic = topic || 'General Debate';
+        state.chairs = chairsArr;
+        state.roster = uniqueRoster;
+
+        const nextRC = {};
+        uniqueRoster.forEach(function (c) {
+          nextRC[c] = state.rollCall[c] || 'present';
+        });
+        state.rollCall = nextRC;
+
+        state.gsl.queue = state.gsl.queue.filter(function (item) { return seen.has(item.country); });
+        if (state.gsl.currentSpeaker && !seen.has(state.gsl.currentSpeaker)) {
+          state.gsl.currentSpeaker = state.gsl.queue.length ? state.gsl.queue[0].country : '';
+        }
+        Object.keys(state.voting.votes).forEach(function (c) {
+          if (!seen.has(c)) {
+            delete state.voting.votes[c];
+            delete state.voting.voteSources[c];
+          }
+        });
+
+        saveAndBroadcast();
+        renderAll();
+        showToast('Saved committee setup (' + uniqueRoster.length + ' delegations).');
+      });
+
+      document.getElementById('testGavelBtn').addEventListener('click', function () {
+        playGavelStrike();
+      });
+
+      document.getElementById('setupCopyCodeBtn').addEventListener('click', function () {
+        if (state) copyTextToClipboard(state.roomCode);
+      });
+
+      document.getElementById('rotateRoomCodeBtn').addEventListener('click', function () {
+        if (!state) return;
+        openConfirmModal(
+          'Generate New Room Code',
+          'Generating a new room code will disconnect currently joined delegates until they enter the new code. Continue?',
+          function () {
+            state.roomCode = generateRoomCode();
+            saveAndBroadcast();
+            renderAll();
+            initHostPeer();
+            showToast('New room code generated: ' + state.roomCode);
+          }
+        );
+      });
+
+      document.getElementById('openResetModalBtn').addEventListener('click', function () {
+        openConfirmModal(
+          'Reset Entire Session',
+          'This will clear all saved session data from localStorage and return you to the Create Session Builder. Continue?',
+          function () {
+            teardownHostPeer();
+            teardownClientPeer();
+            lsRemove(LS_STATE_KEY);
+            ssRemove(SS_DELEGATE_KEY);
+            state = null;
+            resetBuilderDraft();
+            mode = 'launch';
+            setSyncStatus('STANDBY', '');
+            renderAll();
+            showToast('Session cleared. Returned to Session Builder.');
+          }
+        );
+      });
+
+      /* ==================== DELEGATE INTERACTIVE EVENTS ==================== */
+      document.getElementById('delConfirmDelegationBtn').addEventListener('click', function () {
+        const sel = document.getElementById('delRosterSelect');
+        const chosen = (sel.value || '').trim();
+        if (!chosen) {
+          showToast('Select a delegation from the dropdown first.');
+          return;
+        }
+        delegateSession.delegation = chosen;
+        ssSet(SS_DELEGATE_KEY, JSON.stringify({ roomCode: delegateSession.roomCode, delegation: chosen }));
+        if (clientConn && clientConn.open) {
+          try {
+            clientConn.send({ type: 'IDENTIFY', delegation: chosen });
+          } catch (e) {}
+        }
+        renderAll();
+        showToast('Delegation confirmed: ' + chosen);
+      });
+
+      document.getElementById('delRaisePlacardBtn').addEventListener('click', function () {
+        const ok = sendDelegateAction({
+          type: 'RAISE_PLACARD',
+          country: delegateSession.delegation
+        });
+        if (ok) showToast('Placard raised for ' + delegateSession.delegation + '.');
+      });
+
+      document.getElementById('delProposeMotionBtn').addEventListener('click', function () {
+        syncMotionFormVisibility('delMotionType', 'delMotionTimingRow', 'delMotionSpeakerWrap');
+        document.getElementById('delMotionModal').classList.add('open');
+      });
+
+      document.getElementById('delMotionType').addEventListener('change', function () {
+        syncMotionFormVisibility('delMotionType', 'delMotionTimingRow', 'delMotionSpeakerWrap');
+      });
+
+      function closeDelMotionModal() {
+        document.getElementById('delMotionModal').classList.remove('open');
+      }
+      document.getElementById('closeDelMotionModalBtn').addEventListener('click', closeDelMotionModal);
+      document.getElementById('cancelDelMotionBtn').addEventListener('click', closeDelMotionModal);
+
+      document.getElementById('delMotionForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const type = document.getElementById('delMotionType').value;
+        const totalMinutes = Math.max(1, Math.min(60, Number(document.getElementById('delMotionTotalMin').value) || 10));
+        const speakerSeconds = Math.max(15, Math.min(300, Number(document.getElementById('delMotionSpeakerSec').value) || 60));
+        const topic = document.getElementById('delMotionTopic').value.trim() || MOTION_LABELS[type];
+
+        const ok = sendDelegateAction({
+          type: 'PROPOSE_MOTION',
+          motion: {
+            type: type,
+            proposer: delegateSession.delegation,
+            totalMinutes: type === 'closure' ? 0 : totalMinutes,
+            speakerSeconds: type === 'mod' ? speakerSeconds : 0,
+            topic: topic
+          }
+        });
+        if (ok) {
+          document.getElementById('delMotionTopic').value = '';
+          closeDelMotionModal();
+          showToast('Motion sent to the Chair queue.');
+        }
+      });
+
+      document.getElementById('delCastVoteBtn').addEventListener('click', function () {
+        delegateSession.showVotePanel = !delegateSession.showVotePanel;
+        renderDelegateView();
+      });
+
+      function submitDelegateVote(voteVal) {
+        const ok = sendDelegateAction({
+          type: 'CAST_VOTE',
+          country: delegateSession.delegation,
+          vote: voteVal
+        });
+        if (ok) showToast('Vote transmitted: ' + voteVal.toUpperCase());
+      }
+
+      document.getElementById('delVoteForBtn').addEventListener('click', function () { submitDelegateVote('for'); });
+      document.getElementById('delVoteAgainstBtn').addEventListener('click', function () { submitDelegateVote('against'); });
+      document.getElementById('delVoteAbstainBtn').addEventListener('click', function () { submitDelegateVote('abstain'); });
+
+      /* ==================== INITIALIZATION ==================== */
+      populateDatalist();
+      renderQuickBundles();
+      applyTheme(lsGet(LS_THEME_KEY) || 'light');
+      syncMotionFormVisibility('motionTypeInput', 'motionTimingFields', 'motionSpeakerSecWrap');
+
+      // Determine startup mode: Delegate (sessionStorage) > Chair (localStorage) > Create Session Builder (#launchView)
+      const savedDelRaw = ssGet(SS_DELEGATE_KEY);
+      let resumedDelegate = false;
+      if (savedDelRaw) {
+        try {
+          const parsedDel = JSON.parse(savedDelRaw);
+          if (parsedDel && parsedDel.roomCode) {
+            mode = 'delegate';
+            delegateSession.roomCode = parsedDel.roomCode;
+            delegateSession.delegation = parsedDel.delegation || '';
+            resumedDelegate = true;
+          }
+        } catch (e) {}
+      }
+
+      if (!resumedDelegate) {
+        if (state) {
+          mode = 'chair';
+        } else {
+          mode = 'launch';
+          setSyncStatus('STANDBY', '');
+        }
+      }
+
+      renderAll();
+      startMasterTick();
+
+      if (mode === 'delegate') {
+        connectDelegateToHost();
+      } else if (mode === 'chair') {
+        initHostPeer();
+      }
+    })();
+  </script>
+</body>
+</html>
